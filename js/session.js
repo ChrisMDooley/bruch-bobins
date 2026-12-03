@@ -43,18 +43,33 @@
     gleichnamig:  [['gleichnamig', 2], ['kgv_nenner', 1]],
     vergleichen:  [['vergleich_wahl', 2], ['vergleich_schritte', 2], ['vergleich_sach', 1]],
     ordnen:       [['ordnen', 1]],
-    vgl_warum:    [['vgl_fehler', 1], ['warum2', 1]]
+    vgl_warum:    [['vgl_fehler', 1], ['warum2', 1]],
+    // Kapitel 3
+    stellen:    [['stellenwert', 1]],
+    nachbar:    [['nachbar', 1]],
+    dstrahl:    [['dstrahl', 1]],
+    dez_bruch:  [['dez2bruch', 1]],
+    bruch_dez:  [['bruch2dez', 1]],
+    dez_div:    [['dez_div', 1]],
+    periode:    [['periode', 1]],
+    prozent:    [['prozent', 2], ['prozent_gitter', 1], ['dz_sach', 1]],
+    merk:       [['merk', 1]],
+    dvergleich: [['dez_vergleich', 2], ['dez_ordnen', 1], ['dz_sach', 1, 'wer']],
+    dz_warum:   [['warum3', 1]]
   };
   function tagsOf(id) { return G.byId[id].tags; }
   function hasTag(id, tag) { return tagsOf(id).indexOf(tag) >= 0; }
   var HEAVY = { werkstatt: 1, einkauf: 1, einheit_teilen: 1, jug_mark: 1, jug_read: 1, gemischt_bild: 1, div_kontext: 1,
-                tabelle_erw: 1, tabelle_kuerz: 1, gleichnamig: 1, vergleich_schritte: 1, ggt: 1, ordnen: 1, vgl_fehler: 1 };   // not for Schnelltraining
+                tabelle_erw: 1, tabelle_kuerz: 1, gleichnamig: 1, vergleich_schritte: 1, ggt: 1, ordnen: 1, vgl_fehler: 1,
+                bruch2dez: 1, dez_div: 1, dez_ordnen: 1 };   // not for Schnelltraining
 
   // Prüfungstraining blueprints: Kapitel 1 (as before), Kapitel 2 (the current Klassenarbeit topic), or both.
   var EXAM = {
     k1: ['erkennen', 'zeichnen', 'echt_wahl', 'u2g', 'g2u', 'div_bruch', 'verteilen', 'verteilen_liter', 'einheit_teilen', 'umrechnen', 'jug_read', 'warum'],
     k2: ['erw_luecke', 'kuerz_luecke', 'vollstaendig', 'faktor_bestimmen', 'tabelle_erw', 'gleichwertig_bild', 'gleichwertig_wahl', 'gleichnamig', 'vergleich_wahl', 'vergleich_schritte', 'ordnen', 'vgl_fehler']
   };
+  // Kapitel 3 – like the Gelingensnachweis: every "Ich kann …" of the overview sheet once, conversions twice
+  EXAM.k3 = ['stellenwert', 'nachbar', 'dstrahl', 'dez2bruch', 'bruch2dez', 'dez_div', 'periode', 'prozent', 'merk', 'dez_vergleich', 'dez_ordnen', 'warum3'];
   EXAM.alle = ['erkennen', 'u2g', 'div_bruch', 'verteilen', 'einheit_teilen', 'jug_read', 'erw_luecke', 'vollstaendig', 'tabelle_kuerz', 'vergleich_wahl', 'vergleich_schritte', 'ordnen'];
   // Focus on the chapter that is taught at school now: its skills are chosen ×2 as often (the rest is still reviewed).
   var FOCUS_BOOST = 2;
@@ -64,14 +79,21 @@
     var mode = opts.mode || 'ueben', rand = opts.rand || Math.random, R = G.makeR(rand);
     var queue = [], done = [], lastGen = null, coins = 0, bonus = 0, streak = 0, extraWhy = 0, checkBacks = 0, mastered = [], started = Date.now();
     var focus = (pr.settings && pr.settings().focus) || 'k2';
-    function need(id) { return pr.weight(id) * (focus !== 'alle' && M.unitOf(id) === focus ? FOCUS_BOOST : 1); }
+    // Kapitel 3 is brand-new right before the Gelingensnachweis: it gets a stronger boost (old chapters still come now and then)
+    // Chapters that come after the focus (not taught yet) are left out.
+    var RANK = { k1: 1, k2: 2, k3: 3 };
+    function need(id) {
+      if (focus !== 'alle' && RANK[M.unitOf(id)] > (RANK[focus] || 3)) return 0;
+      return pr.weight(id) * (focus !== 'alle' && M.unitOf(id) === focus ? (focus === 'k3' ? 5 : FOCUS_BOOST) : 1);
+    }
     var limit = { heute: 10, ueben: 10, schnell: 8, sach: 6, bild: 6, pruefung: 12, fehler: 8, skill: 8 }[mode] || 10;
 
     function weighted(items, wfn) {
       var tot = 0, ws = items.map(function (x) { var w = Math.max(0, wfn(x)); tot += w; return w; });
       if (!tot) return items[Math.floor(rand() * items.length)];
       var r = rand() * tot;
-      for (var i = 0; i < items.length; i++) { r -= ws[i]; if (r <= 0) return items[i]; }
+      for (var i = 0; i < items.length; i++) { r -= ws[i]; if (r <= 0 && ws[i] > 0) return items[i]; }
+      for (var j = items.length - 1; j >= 0; j--) if (ws[j] > 0) return items[j];     // rounding left a tiny rest
       return items[items.length - 1];
     }
     // choose a generator for a skill, optionally restricted by a filter on generator ids
@@ -87,6 +109,8 @@
       var lv = Math.max(1, Math.min(3, pr.level(skill) + (levelShift || 0)));
       if (mode === 'pruefung') lv = Math.max(2, lv);
       var t = G.make(g[0], lv, null, rand, g[2]);
+      for (var k = 0; k < 6 && mode === 'schnell' && t.answer.type === 'steps'; k++) t = G.make(g[0], lv, null, rand, g[2]);
+      if (mode === 'schnell' && t.answer.type === 'steps') return null;     // Schnelltraining: one answer per task
       lastGen = g[0];
       return t;
     }
@@ -97,17 +121,20 @@
 
     // ---- build the plan
     if (mode === 'heute') {
-      var due = pr.due().sort(function (a, b) { return need(b) - need(a); });
+      var due = pr.due().filter(function (id) { return need(id) > 0; }).sort(function (a, b) { return need(b) - need(a); });
       queue.push(function () { return due[0] ? task(due[0]) : pick(); });
       queue.push(function () { return due[1] ? task(due[1]) : pick(); });
       queue.push(function () { return pick(function (g) { return hasTag(g, 'visual'); }); });
-      queue.push(function () { return pick(function (g) { return hasTag(g, 'visual'); }); });
+      // Kapitel 3: one picture slot is always the number line or the Hundertertafel
+      queue.push(function () { return focus === 'k3' ? pick(function (g) { return hasTag(g, 'visual'); }, 0, ['dstrahl', 'prozent']) : pick(function (g) { return hasTag(g, 'visual'); }); });
       queue.push(function () { return pick(function (g) { return hasTag(g, 'convert'); }); });
       // with Kapitel 2 in focus, one conversion slot always compares (the priority: gleichnamig machen & vergleichen)
-      queue.push(function () { return focus === 'k2' ? pick(function (g) { return hasTag(g, 'convert'); }, 0, ['vergleichen', 'gleichnamig']) : pick(function (g) { return hasTag(g, 'convert'); }); });
+      queue.push(function () { return focus === 'k2' ? pick(function (g) { return hasTag(g, 'convert'); }, 0, ['vergleichen', 'gleichnamig'])
+        : focus === 'k3' ? pick(function (g) { return hasTag(g, 'convert'); }, 0, ['dez_div', 'periode', 'prozent', 'merk', 'dvergleich'])
+        : pick(function (g) { return hasTag(g, 'convert'); }); });
       queue.push(function () { return pick(function (g) { return hasTag(g, 'world'); }); });
-      queue.push(function () { return pick(function (g) { return hasTag(g, 'world'); }); });
-      queue.push(function () { return task(focus === 'k1' ? 'warum' : focus === 'k2' ? (rand() < 0.65 ? 'vgl_warum' : 'warum') : (rand() < 0.5 ? 'vgl_warum' : 'warum')); });
+      queue.push(function () { return focus === 'k3' ? pick(function (g) { return hasTag(g, 'world'); }, 0, ['prozent', 'dvergleich']) : pick(function (g) { return hasTag(g, 'world'); }); });
+      queue.push(function () { return task(focus === 'k1' ? 'warum' : focus === 'k2' ? (rand() < 0.65 ? 'vgl_warum' : 'warum') : focus === 'k3' ? (rand() < 0.75 ? 'dz_warum' : 'vgl_warum') : (rand() < 0.5 ? 'vgl_warum' : 'warum')); });
       queue.push(function () {   // challenge: a stronger skill one level up, or a multi-step task
         var seen = Object.keys(BY_SKILL).filter(function (id) { return (pr.doc.skills[id] || {}).n && (focus === 'alle' || M.unitOf(id) === focus); });
         var strong = seen.sort(function (a, b) { return pr.doc.skills[b].m - pr.doc.skills[a].m; })[0];

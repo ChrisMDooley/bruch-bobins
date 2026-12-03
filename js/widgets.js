@@ -78,10 +78,10 @@
   // With a mouse, cards can also be dragged onto a place. Optional help: the cards as strips.
   function order(a) {
     var placed = [], N = a.cards.length, locked = false, dragFrom = null;
-    var label = function (c) { return c.mix && c.n > c.d ? '{' + Math.floor(c.n / c.d) + ' ' + c.n % c.d + '/' + c.d + '}' : '{' + c.n + '/' + c.d + '}'; };
+    var label = function (c) { return c.label ? c.label : c.mix && c.n > c.d ? '{' + Math.floor(c.n / c.d) + ' ' + c.n % c.d + '/' + c.d + '}' : '{' + c.n + '/' + c.d + '}'; };
     var pool = h('div', { class: 'ord-pool', 'aria-label': 'Karten' }), row = h('ol', { class: 'ord-row', 'aria-label': a.dir === 'asc' ? 'vom kleinsten zum größten' : 'vom größten zum kleinsten' });
     var cards = a.cards.map(function (c, i) {
-      var b = h('button', { class: 'ord-card', type: 'button', draggable: 'true', 'data-i': i, 'aria-label': 'Karte ' + T.plain(label(c)) }, [h('span', { rich: label(c) })]);
+      var b = h('button', { class: 'ord-card', type: 'button', draggable: 'true', 'data-i': i, 'aria-label': 'Karte ' + T.plain(label(c)) }, [h('span', { rich: c.label ? '[' + c.label + ']' : label(c) })]);
       b.addEventListener('click', function () { if (locked) return; var at = placed.indexOf(i); if (at >= 0) placed.splice(at, 1); else placed.push(i); draw(); });
       b.addEventListener('dragstart', function (e) { dragFrom = i; try { e.dataTransfer.setData('text/plain', String(i)); } catch (x) { /* ignore */ } });
       return b;
@@ -95,7 +95,8 @@
     })(k);
     var ends = h('div', { class: 'ord-ends', 'aria-hidden': 'true' }, [h('span', { text: a.dir === 'asc' ? 'kleinster' : 'größter' }), h('span', { text: '➜' }), h('span', { text: a.dir === 'asc' ? 'größter' : 'kleinster' })]);
     var helpBox = h('div', { class: 'ord-help', hidden: true });
-    var helpBtn = a.help ? h('button', { class: 'link small', type: 'button', text: '📏 Streifen zeigen (Hilfe)', onclick: function () { helpBox.hidden = !helpBox.hidden; if (!helpBox.firstChild) helpBox.appendChild(D.render(a.help)); helpBtn.textContent = helpBox.hidden ? '📏 Streifen zeigen (Hilfe)' : '📏 Streifen ausblenden'; } }) : null;
+    var helpLab = a.helpLabel || '📏 Streifen zeigen (Hilfe)';
+    var helpBtn = a.help ? h('button', { class: 'link small', type: 'button', text: helpLab, onclick: function () { helpBox.hidden = !helpBox.hidden; if (!helpBox.firstChild) helpBox.appendChild(D.render(a.help)); helpBtn.textContent = helpBox.hidden ? helpLab : '📏 Hilfe ausblenden'; } }) : null;
     var wrap = h('div', { class: 'ans-order' }, [ends, row, h('p', { class: 'note ord-note', text: 'Karten:' }), pool, h('div', { class: 'row' }, [h('button', { class: 'link small', type: 'button', text: '↺ alle zurück', onclick: function () { if (!locked) { placed = []; draw(); } } }), helpBtn]), helpBox]);
     function draw() {
       slots.forEach(function (li, k) { li.innerHTML = ''; li.classList.remove('bad'); if (placed[k] != null) li.appendChild(cards[placed[k]]); else li.appendChild(h('span', { class: 'ord-empty', text: String(k + 1) })); });
@@ -144,6 +145,38 @@
     wrap.focus = function () { i.focus(); }; wrap.lock = function () { i.disabled = true; };
     wrap.clearInput = function () { i.value = ''; };
     wrap.fill = function (k) { i.value = T.euro(k.ct).replace(' €', ''); };
+    return wrap;
+  }
+  // Dezimalzahl (Kapitel 3): "0,375" typed with a comma; optional Periode box (digits under the bar) with a live preview.
+  // a.pre / a.post: markup before/after (e.g. '%'). value() → {s, per}
+  function dec(a, onEnter) {
+    function box(cls, label, max, allowComma) {
+      var i = h('input', { class: 'nbox ' + cls, type: 'text', inputmode: allowComma ? 'decimal' : 'numeric', autocomplete: 'off', 'aria-label': label, maxlength: max });
+      i.addEventListener('input', function () { var v = i.value.replace(allowComma ? /[^0-9,.]/g : /[^0-9]/g, '').replace('.', ','); if (allowComma) v = v.replace(/,(?=.*,)/g, ''); if (v !== i.value) i.value = v; show(); });
+      i.addEventListener('keydown', function (e) { if (e.key === 'Enter' && onEnter) { e.preventDefault(); onEnter(); } });
+      return i;
+    }
+    var main = box('nbox-dec', a.periodic ? 'Zahl (Ziffern vor der Periode)' : 'Dezimalzahl', 10, true);
+    var per = a.periodic ? box('nbox-per', 'Periode (Ziffern, die sich wiederholen)', 4, false) : null;
+    var prev = a.periodic ? h('span', { class: 'dec-preview', 'aria-live': 'polite' }) : null;
+    function show() {
+      if (!prev) return;
+      prev.innerHTML = '';
+      var m = main.value, q = per.value;
+      if (!m && !q) return;
+      if (q && m.indexOf(',') < 0) m += ',';
+      prev.appendChild(h('span', { class: 'note', text: '= ' }));
+      prev.appendChild(T.rich(m + (q ? '⟨' + q + '⟩' : '') + (a.post ? ' ' + a.post : '')));
+    }
+    var wrap = h('div', { class: 'ans-dec' + (a.periodic ? ' periodic' : '') }, [
+      a.pre ? h('span', { class: 'pre', rich: a.pre }) : null, main,
+      per ? h('label', { class: 'perbox' }, [h('span', { class: 'lab', text: 'Periode' }), per]) : null,
+      a.post ? h('span', { class: 'after', rich: a.post }) : null, prev]);
+    wrap.value = function () { return { s: main.value, per: per ? per.value : '' }; };
+    wrap.focus = function () { main.focus(); };
+    wrap.lock = function () { main.disabled = true; if (per) per.disabled = true; };
+    wrap.clearInput = function () { main.value = ''; if (per) per.value = ''; show(); };
+    wrap.fill = function (k) { main.value = k.s || ''; if (per) per.value = k.per || ''; show(); };
     return wrap;
   }
   function choice(a) {
@@ -207,6 +240,7 @@
       case 'jug': return { ml: a.target };
       case 'table': return { cells: a.slots.map(function (sl) { return sl.kind === 'num' ? { x: sl.value } : { n: sl.value.n, d: sl.value.d }; }) };
       case 'order': return { order: a.correct.slice() };
+      case 'dec': return { s: a.key.s, per: a.key.per || '' };
     }
     return null;
   }
@@ -223,6 +257,7 @@
       case 'share': return root.BB.share.workshop(a, onEnter);
       case 'table': return table(a, onEnter);
       case 'order': return order(a);
+      case 'dec': return dec(a, onEnter);
     }
     throw new Error('no widget for ' + a.type);
   }

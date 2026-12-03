@@ -26,7 +26,7 @@
         h('p', { class: 'hero-line', text: line })])]),
       h('button', { class: 'today-btn', type: 'button', 'data-menu': 'heute', onclick: function () { app.start('heute'); } }, [
         h('span', { class: 'tb-icon', text: '▶' }),
-        h('span', { class: 'tb-text' }, [h('span', { class: 'tb-title', text: 'Heute üben' }), h('span', { class: 'tb-sub', text: st.focus === 'k1' ? '10 Aufgaben: Wiederholen · Bilder · Umwandeln · Sachaufgaben · Warum?' : '10 Aufgaben: Wiederholen · Bilder · Erweitern & Kürzen · Vergleichen · Warum?' })])]),
+        h('span', { class: 'tb-text' }, [h('span', { class: 'tb-title', text: 'Heute üben' }), h('span', { class: 'tb-sub', text: st.focus === 'k1' ? '10 Aufgaben: Wiederholen · Bilder · Umwandeln · Sachaufgaben · Warum?' : st.focus === 'k3' ? '10 Aufgaben: Dezimalzahlen · Prozente · Periode & Runden · Vergleichen · Warum?' : '10 Aufgaben: Wiederholen · Bilder · Erweitern & Kürzen · Vergleichen · Warum?' })])]),
       wrongN >= 3 ? h('button', { class: 'problem-card', type: 'button', 'data-menu': 'fehler-card', onclick: function () { app.start('fehler'); } }, [
         h('span', { class: 'pc-icon', text: '🎯' }), h('span', {}, [h('b', { text: 'Fehlertraining' }), h('span', { class: 'note', text: ' – ' + wrongN + ' Aufgaben, die du jetzt verbessern kannst' })])]) : null,
       h('h2', { class: 'group-h', text: '📘 Lernen' })].concat(unitOrder(st).map(function (u) {
@@ -45,6 +45,7 @@
       })),
       h('h2', { class: 'group-h', text: '🧰 Werkzeuge' }),
       h('div', { class: 'tiles' }, [
+        h('button', { class: 'tile', type: 'button', 'data-menu': 'karten', onclick: function () { app.go('karten'); } }, [h('span', { class: 'tile-icon', text: '🃏' }), h('span', { class: 'tile-title', text: 'Lernkarten' }), h('span', { class: 'tile-sub', text: 'Merkzahlen: Bruch ↔ Dezimalzahl ↔ Prozent' })]),
         h('button', { class: 'tile', type: 'button', 'data-menu': 'streifen', onclick: function () { app.go('streifen'); } }, [h('span', { class: 'tile-icon', text: '📏' }), h('span', { class: 'tile-title', text: 'Streifentafel' }), h('span', { class: 'tile-sub', text: 'Welche Brüche sind gleich groß?' })]),
         h('button', { class: 'tile', type: 'button', 'data-menu': 'labor', onclick: function () { app.go('labor'); } }, [h('span', { class: 'tile-icon', text: '🔬' }), h('span', { class: 'tile-title', text: 'Bruch-Labor' }), h('span', { class: 'tile-sub', text: 'Erweitern, kürzen, vergleichen – zum Ausprobieren' })]),
         h('button', { class: 'tile', type: 'button', 'data-menu': 'werkstatt', onclick: function () { app.go('werkstatt'); } }, [h('span', { class: 'tile-icon', text: '✂️' }), h('span', { class: 'tile-title', text: 'Verteil-Werkstatt' }), h('span', { class: 'tile-sub', text: 'Pizzen, Kuchen, Schokolade gerecht schneiden' })])])
@@ -52,8 +53,45 @@
     app.setView(v);
   }
   // the chapter taught now comes first
-  function unitOrder(st) { return st.focus === 'k1' ? ['k1', 'k2'] : ['k2', 'k1']; }
-  function goalPhrase(st) { return st.goalLabel === 'Schulbeginn' ? 'zum Schulbeginn' : 'zur ' + st.goalLabel; }
+  function unitOrder(st) { var all = ['k3', 'k2', 'k1'], f = M.UNITS[st.focus] ? st.focus : null; return f ? [f].concat(all.filter(function (u) { return u !== f; })) : all; }
+  function goalPhrase(st) { return ({ Klassenarbeit: 'zur ', Lernkontrolle: 'zur ' }[st.goalLabel] || 'zum ') + st.goalLabel; }
+
+  // ---------------------------------------------------------------- Lernkarten (Merkzahlen, both directions)
+  // Like the Lerntipp: front Bruch, back Dezimalzahl and Prozent – until they come "wie aus der Pistole geschossen".
+  // Cards not known come back a few cards later. No coins here (it is self-checked).
+  function karten(app) {
+    var D = BB.dec, K = BB.k3.MERK, lvl = 1, dir = 'f', deck = [], cur = null, flipped = false, known = 0, seen = 0;
+    var area = h('div', { class: 'karten' }), ctrl = h('div', { class: 'ws-setup' });
+    function back(f) { var P = D.times100(f), t = D.isTerm(P); return D.per(f) + '   =   ' + (t ? D.pct(f) + ' %' : '≈ ' + D.pct(f) + ' %'); }
+    function deal() {
+      var pool = K[1].concat(lvl >= 2 ? K[2] : []).concat(lvl >= 3 ? K[3] : []);
+      deck = BB.gens.makeR().shuffle(pool).map(function (a) { return { f: F.make(a[0], a[1]), dir: dir === 'mix' ? (Math.random() < 0.5 ? 'f' : 'z') : dir }; });
+      known = 0; seen = 0; next();
+    }
+    function next() { cur = deck.shift() || null; flipped = false; draw(); }
+    function draw() {
+      ctrl.innerHTML = ''; area.innerHTML = '';
+      ctrl.appendChild(h('div', { class: 'chips' }, [[1, 'Die 9 vom Blatt'], [2, '+ mehr'], [3, 'alle']].map(function (x) { return h('button', { class: 'chip' + (x[0] === lvl ? ' on' : ''), type: 'button', text: x[1], onclick: function () { lvl = x[0]; deal(); } }); })));
+      ctrl.appendChild(h('div', { class: 'chips' }, [['f', 'Bruch → Zahl'], ['z', 'Zahl → Bruch'], ['mix', 'gemischt']].map(function (x) { return h('button', { class: 'chip' + (x[0] === dir ? ' on' : ''), type: 'button', text: x[1], onclick: function () { dir = x[0]; deal(); } }); })));
+      if (!cur) {
+        area.appendChild(U.robinSays(app.robin('happy', 64), 'Stapel durch! ' + known + ' von ' + seen + ' gleich gewusst. Noch eine Runde? Am besten so lange, bis alles „wie aus der Pistole geschossen“ kommt.'));
+        area.appendChild(h('div', { class: 'row' }, [h('button', { class: 'btn primary', type: 'button', text: 'Neu mischen', onclick: deal })]));
+        return;
+      }
+      var front = cur.dir === 'f' ? '{' + cur.f.n + '/' + cur.f.d + '}' : back(cur.f), rear = cur.dir === 'f' ? back(cur.f) : '{' + cur.f.n + '/' + cur.f.d + '}';
+      var card = h('button', { class: 'flashcard' + (flipped ? ' flipped' : ''), type: 'button', 'aria-label': flipped ? 'Rückseite' : 'Vorderseite – tippen zum Umdrehen', onclick: function () { flipped = !flipped; draw(); } }, [
+        h('span', { class: 'fc-side', text: flipped ? 'Rückseite' : 'Vorderseite' }), h('span', { class: 'fc-main', rich: flipped ? rear : front }),
+        !flipped ? h('span', { class: 'fc-tip', text: 'Sag es laut – dann tippen zum Umdrehen' }) : h('span', { class: 'fc-tip', rich: 'Vorderseite: ' + front })]);
+      area.appendChild(h('p', { class: 'note', text: 'Noch ' + (deck.length + 1) + ' Karten' }));
+      area.appendChild(card);
+      if (flipped) area.appendChild(h('div', { class: 'row' }, [
+        h('button', { class: 'btn primary', type: 'button', 'data-k': 'ja', text: '✓ Gewusst', onclick: function () { known++; seen++; next(); } }),
+        h('button', { class: 'btn soft', type: 'button', 'data-k': 'nein', text: '↻ Noch nicht – kommt wieder', onclick: function () { seen++; deck.splice(Math.min(3, deck.length), 0, cur); next(); } })]));
+    }
+    deal();
+    app.setView(h('section', { class: 'menu' }, [h('h1', { class: 'screen-h', text: '🃏 Lernkarten' }),
+      h('p', { class: 'screen-sub', text: 'Vorderseite: der Bruch, Rückseite: Dezimalzahl und Prozent. Wiederhole so oft, bis du sie in beide Richtungen sofort weißt.' }), ctrl, area]), { back: true });
+  }
 
   function lernen(app) {
     var pr = app.progress, st = pr.settings();
@@ -146,7 +184,7 @@
       return setTimeout(function () { inp.focus(); }, 30);
     }
     var s = pr.stats(), st = pr.settings(), mc = pr.misconceptions(), recent = pr.recent(7), ov0 = pr.overview();
-    var ov = st.focus === 'k1' || st.focus === 'alle' ? ov0 : ov0.filter(function (o) { return M.unitOf(o.id) === 'k2'; }).concat(ov0.filter(function (o) { return M.unitOf(o.id) !== 'k2'; }));
+    var ov = st.focus === 'k1' || st.focus === 'alle' ? ov0 : ov0.filter(function (o) { return M.unitOf(o.id) === st.focus; }).concat(ov0.filter(function (o) { return M.unitOf(o.id) !== st.focus; }));
     var statRow = function (label, val) { return h('div', { class: 'pstat' }, [h('b', { text: val }), h('span', { text: label })]); };
     var groups = {}; ov.forEach(function (o) { (groups[o.group] = groups[o.group] || []).push(o); });
     var mastery = h('div', { class: 'mastery' });
@@ -165,9 +203,9 @@
     }));
     var goal = h('input', { type: 'date', value: st.goalDate || '', 'aria-label': 'Zieldatum' });
     goal.addEventListener('change', function () { pr.setSetting('goalDate', goal.value); });
-    var goalLab = h('select', { 'aria-label': 'Was ist an dem Tag?' }, ['Schulbeginn', 'Klassenarbeit', 'Lernkontrolle', 'Test'].map(function (x) { var o = h('option', { value: x, text: x }); if (x === st.goalLabel) o.selected = true; return o; }));
+    var goalLab = h('select', { 'aria-label': 'Was ist an dem Tag?' }, ['Schulbeginn', 'Klassenarbeit', 'Gelingensnachweis', 'Lernkontrolle', 'Test'].map(function (x) { var o = h('option', { value: x, text: x }); if (x === st.goalLabel) o.selected = true; return o; }));
     goalLab.addEventListener('change', function () { pr.setSetting('goalLabel', goalLab.value); });
-    var focusSel = h('select', { 'aria-label': 'Schwerpunkt' }, [['k2', M.UNITS.k2.short], ['k1', M.UNITS.k1.short], ['alle', 'beide gleich']].map(function (x) { var o = h('option', { value: x[0], text: x[1] }); if (x[0] === (st.focus || 'k2')) o.selected = true; return o; }));
+    var focusSel = h('select', { 'aria-label': 'Schwerpunkt' }, [['k3', M.UNITS.k3.short], ['k2', M.UNITS.k2.short], ['k1', M.UNITS.k1.short], ['alle', 'alle gleich']].map(function (x) { var o = h('option', { value: x[0], text: x[1] }); if (x[0] === (st.focus || 'k2')) o.selected = true; return o; }));
     focusSel.addEventListener('change', function () { pr.setSetting('focus', focusSel.value); });
     var font = h('input', { type: 'checkbox' }); font.checked = st.font === 'dyslexic';
     font.addEventListener('change', function () { pr.setSetting('font', font.checked ? 'dyslexic' : ''); app.applySettings(); });
@@ -192,7 +230,7 @@
       h('div', { class: 'card settings' }, [h('h2', { text: 'Einstellungen' }),
         h('label', { class: 'set' }, [h('span', { text: 'Countdown bis' }), goalLab, goal]),
         h('label', { class: 'set' }, [h('span', { text: 'Schwerpunkt' }), focusSel]),
-        h('p', { class: 'note', text: 'Schwerpunkt: Diese Themen kommen in „Heute üben“ doppelt so oft, Prüfungstraining fragt sie ab. Die anderen werden weiter wiederholt.' }),
+        h('p', { class: 'note', text: 'Schwerpunkt: Diese Themen kommen in „Heute üben“ deutlich öfter, Prüfungstraining fragt sie ab. Die anderen werden weiter wiederholt.' }),
         h('label', { class: 'set' }, [font, h('span', { text: 'Schrift OpenDyslexic' })]),
         h('label', { class: 'set' }, [h('span', { text: 'Vorlesen' }), rate]),
         h('p', { class: 'note', text: 'Lernstand und Münzen liegen nur auf diesem Gerät (in diesem Browser).' }),
@@ -200,5 +238,5 @@
     ]), { back: true });
   }
 
-  root.BB.screens = { home: home, lernen: lernen, labor: labor, ueben: ueben, schnell: schnell, werkstatt: werkstatt, streifen: streifen, parent: parent, MODES: MODES };
+  root.BB.screens = { karten: karten, home: home, lernen: lernen, labor: labor, ueben: ueben, schnell: schnell, werkstatt: werkstatt, streifen: streifen, parent: parent, MODES: MODES };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -414,3 +414,26 @@ button, input, select { font: inherit; color: inherit; }
   .lab-lab { min-width: 0; width: 100%; }
   .ans-choice.signs { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* ---------------- Kapitel 3: Dezimalzahlen & Prozente */
+.per { text-decoration: overline; text-decoration-thickness: 2px; text-underline-offset: 2px; padding: 0 .02em; }
+.ans-dec { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.nbox-dec { width: 6em; letter-spacing: .02em; }
+.ans-dec .perbox { display: inline-flex; align-items: center; gap: 6px; }
+.ans-dec .perbox .lab { font-size: .9em; color: #6B6258; }
+.nbox-per { width: 3.6em; text-decoration: overline; text-decoration-thickness: 2px; }
+.dec-preview { font-size: 1.25em; font-weight: 700; min-width: 4em; }
+.dec-preview .note { font-weight: 400; }
+.pic-placetab { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+table.placetab { border-collapse: collapse; font-size: 1.35em; font-weight: 700; background: #fff; }
+table.placetab th, table.placetab td { border: 2px solid #CDBBA6; min-width: 2.2em; height: 1.9em; text-align: center; padding: 0 .3em; }
+table.placetab th { background: #F7F1E8; font-size: .8em; }
+table.placetab .comma { border-left: 5px solid #2A2530; }
+.placetab-key { margin: 0; font-size: .85em; }
+.karten { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 10px; }
+.flashcard { width: min(420px, 100%); min-height: 190px; border-radius: 18px; border: 2px solid #E2D3C0; background: #FFFDF9; box-shadow: 0 6px 18px rgba(60, 40, 20, .1);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 18px; cursor: pointer; font: inherit; color: inherit; }
+.flashcard.flipped { background: #EEF5FF; border-color: #B9CFEA; }
+.flashcard .fc-side { font-size: .8em; text-transform: uppercase; letter-spacing: .08em; color: #8A7E70; }
+.flashcard .fc-main { font-size: 2em; font-weight: 700; white-space: pre-wrap; text-align: center; }
+.flashcard .fc-tip { font-size: .9em; color: #6B6258; }

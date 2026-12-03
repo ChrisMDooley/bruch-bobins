@@ -154,6 +154,8 @@
       return barsPic(spec);
     } else if (spec.type === 'numline') {
       return numline(spec);
+    } else if (spec.type === 'placetab') {
+      return placetab(spec);
     } else if (spec.type === 'row') {
       wrap.className = 'pic-wrap pic-row';
       spec.items.forEach(function (it) { wrap.appendChild(render(it)); });
@@ -301,12 +303,37 @@
     marks.forEach(function (m) {
       var C = BARCOL[(m.col || 0) % BARCOL.length], x = X(m.n / m.d);
       el('circle', { cx: x, cy: y, r: 7.5, fill: C.on, stroke: '#fff', 'stroke-width': 2 }, s);
-      if (m.below) svgFrac(s, x, y + 38 + (hasBelow ? 8 : 0), m.n, m.d, C.line, 15);
+      if (m.name || m.text) {          // a letter (A, B, C) or a label like "0,35" / "35 %" instead of a stacked fraction
+        var tx = el('text', { x: x, y: m.below ? y + 46 + (hasBelow ? 8 : 0) : y - 26, 'text-anchor': 'middle', 'font-size': m.name ? 22 : 16, 'font-weight': 700, fill: C.line }, s);
+        tx.textContent = (m.name || m.text).replace(/⟨(\d+)⟩/g, function (_, d) { return d.split('').map(function (c) { return c + '\u0305'; }).join(''); }).replace(/[\[\]{}]/g, '');
+      } else if (m.below) svgFrac(s, x, y + 38 + (hasBelow ? 8 : 0), m.n, m.d, C.line, 15);
       else svgFrac(s, x, y - 44, m.n, m.d, C.line, 15);
     });
     if (spec.point) { var px = X(spec.point.n / spec.point.d); el('circle', { cx: px, cy: y, r: 10, fill: '#E0673B', stroke: '#fff', 'stroke-width': 3 }, s); el('path', { d: 'M' + px + ',' + (y - 16) + ' l-7,-12 h14 Z', fill: '#E0673B' }, s); }
     s.setAttribute('aria-label', 'Zahlenstrahl von 0 bis ' + max + (spec.ticks && spec.ticks.length ? ', eingeteilt in ' + spec.ticks.map(function (d) { return root.BB.text.denomWord(d); }).join(' und ') : '') + (marks.length ? ', markiert: ' + marks.map(function (m) { return m.n + '/' + m.d; }).join(', ') : ''));
     wrap.appendChild(s);
+    return wrap;
+  }
+
+  // Stellenwerttafel (HTML table): {int, digits:[z, h, t]} – a thick line marks the comma between E and z
+  function placetab(spec) {
+    var wrap = document.createElement('div'); wrap.className = 'pic-wrap pic-placetab';
+    var heads = [], vals = [], intS = String(spec.int || 0);
+    if (spec.int >= 10) { heads.push(['Z', 'Zehner']); vals.push(intS.charAt(0)); }
+    heads.push(['E', 'Einer']); vals.push(intS.charAt(intS.length - 1));
+    var names = [['z', 'Zehntel'], ['h', 'Hundertstel'], ['t', 'Tausendstel'], ['zt', 'Zehntausendstel']];
+    (spec.digits || []).forEach(function (d, i) { heads.push(names[i]); vals.push(String(d)); });
+    var tb = document.createElement('table'); tb.className = 'placetab';
+    var tr1 = document.createElement('tr'), tr2 = document.createElement('tr');
+    heads.forEach(function (hh, i) {
+      var th = document.createElement('th'); th.textContent = hh[0]; th.title = hh[1]; th.setAttribute('aria-label', hh[1]);
+      var td = document.createElement('td'); td.textContent = vals[i];
+      if (hh[0] === 'z') { th.className = td.className = 'comma'; }
+      tr1.appendChild(th); tr2.appendChild(td);
+    });
+    tb.appendChild(tr1); tb.appendChild(tr2); wrap.appendChild(tb);
+    var cap = document.createElement('p'); cap.className = 'note placetab-key'; cap.textContent = heads.map(function (hh) { return hh[0] + ' = ' + hh[1]; }).join(' · ');
+    wrap.appendChild(cap);
     return wrap;
   }
 

@@ -34,6 +34,7 @@ MOCK_SPEECH = """
 passed, failed, errors = 0, 0, []
 def check(cond, msg, info=''):
     global passed, failed
+    if isinstance(cond, str) and not isinstance(msg, str): cond, msg = msg, cond     # most calls are written check('label', condition)
     if cond: passed += 1
     else: failed += 1; print('  FAIL', msg, ' → ', str(info)[:300])
 
@@ -54,6 +55,7 @@ def fill_wrong(pg):
       else if ('n' in w && w.n != null) w.n = w.n + 1; else if ('w' in w && w.w != null) w.w = w.w + 1;
       else if ('x' in w) w.x = w.x + 1; else if ('ct' in w) w.ct = w.ct + 10; else if ('a' in w) w.a = w.a + 1;
       else if ('count' in w) w.count = w.count + 1; else if ('ml' in w) w.ml = w.ml + 50;
+      else if ('s' in w) { if (w.per) w.per = w.per.replace(/\d$/, d => (+d + 1) % 10); else w.s = w.s.replace(/\d$/, d => (+d + 1) % 10); }
       s.widget.clearInput && s.widget.clearInput(); s.widget.fill(w); }""")
 def solve(pg, how='right'):
     """Answer the current task (all steps). Returns the feedback class of the last check."""
@@ -83,9 +85,9 @@ with sync_playwright() as p:
     pg.goto(URL + '?child=lukas'); pg.wait_for_timeout(500)
     home = pg.inner_text('main')
     check('home greets Lukas', 'Hallo Lukas!' in home, home[:200])
-    check('countdown to the 19th (Schulbeginn)', re.search(r'Noch \d+ Tage? bis zum Schulbeginn|Morgen ist|Heute ist', home) or '2026-10-19' < '2026-10-03', home[:300])
-    check('14 learning modules A–N', pg.locator('.tile.module').count() == 14)
-    check('Kapitel 2 shown first and marked "aktuell"', pg.locator('.unit').first.get_attribute('data-unit') == 'k2' and 'aktuell' in pg.inner_text('.unit.focus'))
+    check('countdown to the Gelingensnachweis', re.search(r'Noch \d+ Tage? bis zum Gelingensnachweis|Morgen ist Gelingensnachweis|Heute ist Gelingensnachweis', home) or '2026-12-04' < __import__('datetime').date.today().isoformat(), home[:300])
+    check('20 learning modules A–T', pg.locator('.tile.module').count() == 20)
+    check('Kapitel 3 shown first and marked "aktuell"', pg.locator('.unit').first.get_attribute('data-unit') == 'k3' and 'aktuell' in pg.inner_text('.unit.focus'))
     check('menu entry labor', pg.locator('[data-menu=labor]').count() == 1)
     for m in ['heute', 'ueben', 'schnell', 'sach', 'bild', 'pruefung', 'fehler', 'streifen', 'werkstatt']:
         check('menu entry ' + m, pg.locator('[data-menu=%s]' % m).count() >= 1)
@@ -243,7 +245,7 @@ with sync_playwright() as p:
     ee = pg.inner_text('.exam-end')
     check('exam: 12 tasks, result list, 10 right', cnt == 12 and '10 von 12' in ee, ee[:200])
     exam_gens = pg.evaluate("BB.app.progress.doc.log.slice(-12).map(l => l.skill)")
-    check('exam (focus Kapitel 2) asks Kapitel-2 topics', all(pg.evaluate("s => BB.model.unitOf(s) === 'k2'", x) for x in exam_gens), exam_gens)
+    check('exam (focus Kapitel 3) asks Kapitel-3 topics', all(pg.evaluate("s => BB.model.unitOf(s) === 'k3'", x) for x in exam_gens), exam_gens)
     pg.screenshot(path=OUT + '/b14-exam.png', full_page=True)
     pg.click('text=Fehler verbessern'); pg.wait_for_timeout(250)
     fixed = 0
@@ -270,7 +272,7 @@ with sync_playwright() as p:
 
     # ---------------- Üben by topic, Bild, Sach
     pg.goto(URL + '?child=lukas#/ueben'); pg.wait_for_timeout(200)
-    check('Üben: every skill listed with its state', pg.locator('.list-item.skill').count() == 27)
+    check('Üben: every skill listed with its state', pg.locator('.list-item.skill').count() == 38)
     pg.click('[data-skill=g2u]'); pg.wait_for_timeout(200)
     check('skill round: g2u tasks', cur(pg)['skill'] == 'g2u')
     for mode, tag in [('bild', 'visual'), ('sach', 'world')]:
@@ -278,9 +280,9 @@ with sync_playwright() as p:
         ok_all, j = True, 0
         while cur(pg) and j < 10:
             g = cur(pg)['gen']; tags = pg.evaluate("g => BB.gens.byId[g].tags", g)
-            if tag not in tags and g != 'warum': ok_all = False
+            if tag not in tags and 'why' not in tags: ok_all = False      # a "Warum?" may follow a right answer
             solve(pg); nxt(pg); j += 1
-        check(mode + ': only ' + tag + ' tasks, round completes', ok_all and pg.locator('.end').count() == 1, j)
+        check(mode + ': only ' + tag + ' tasks, round completes', ok_all and pg.locator('.end').count() == 1, (j, ok_all, pg.locator('.end').count()))
 
     # ---------------- parent page
     pg.goto(URL + '?child=lukas#/eltern'); pg.wait_for_timeout(300)
@@ -289,9 +291,9 @@ with sync_playwright() as p:
     else:
         txt = pg.inner_text('main')
         check('parent: overview numbers', 'Übungszeit' in txt and 'gleich richtig' in txt and 'selbst verbessert' in txt and 'Tage in Folge' in txt, txt[:300])
-        check('parent: mastery per topic', pg.locator('.mrow').count() == 27 and ('braucht Übung' in txt or 'weitgehend' in txt or 'noch wenig' in txt))
+        check('parent: mastery per topic', pg.locator('.mrow').count() == 38 and ('braucht Übung' in txt or 'weitgehend' in txt or 'noch wenig' in txt))
         check('parent: Kapitel-2 topics and focus setting', 'Brüche vergleichen' in txt and 'Erweitern & Kürzen' in txt and 'Schwerpunkt' in txt and pg.locator('select[aria-label=Schwerpunkt]').count() == 1, txt[:500])
-        check('parent: countdown setting (date + label)', pg.locator('input[type=date]').input_value() == '2026-10-19')
+        check('parent: countdown setting (date + label)', pg.locator('input[type=date]').input_value() == '2026-12-04')
         pg.screenshot(path=OUT + '/b15-parent.png', full_page=True)
 
     # ---------------- Robin's Bobins: card for Lukas, coins and activity in the family

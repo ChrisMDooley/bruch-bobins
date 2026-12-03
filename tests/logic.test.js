@@ -127,7 +127,7 @@ const SOL = { firstTry: false, ok: false, tries: 2, hint: 4, solution: true, sec
 
 // ---- simulated learner: weak skills get more practice, mastery grows
 {
-  const { BB, pr } = fresh(); pr.setSetting('focus', 'alle');
+  const { BB, pr } = fresh(); pr.setSetting('focus', 'k1');   // a Kapitel-1 learner (later chapters not taught yet)
   const ability = { verteilen: 0.35, einheiten: 0.4 };   // these two are hard for him at first
   const count = {}; let day0 = Date.now();
   for (let day = 0; day < 14; day++) {
@@ -146,10 +146,10 @@ const SOL = { firstTry: false, ok: false, tries: 2, hint: 4, solution: true, sec
   ok(seen >= 13, 'after two weeks almost every skill was practised', seen);
 }
 
-// ---- countdown to the 19th (school starts again)
+// ---- countdown to the Gelingensnachweis (Kapitel 3) on 4 Dec
 {
   const { pr } = fresh();
-  ok(pr.settings().goalDate === '2026-10-19' && pr.settings().goalLabel === 'Schulbeginn', 'goal: back to school on 19 Oct');
+  ok(pr.settings().goalDate === '2026-12-04' && pr.settings().goalLabel === 'Gelingensnachweis' && pr.settings().focus === 'k3', 'goal: Gelingensnachweis on 4 Dec, focus Kapitel 3');
   ok(typeof pr.daysToGoal() === 'number', 'days to goal');
 }
 
@@ -166,8 +166,12 @@ const SOL = { firstTry: false, ok: false, tries: 2, hint: 4, solution: true, sec
   W.localStorage.setItem('bruch-bobins:lukas', JSON.stringify(old));
   const pr = new BB.Progress('lukas', W.localStorage);
   ok(pr.mastery('u2g').key === 'sicher' && pr.moduleDone('A') && pr.doc.coins.mastery.u2g && pr.settings().font === 'dyslexic', 'old progress, modules, coins and settings kept', pr.doc);
-  ok(pr.settings().focus === 'k2', 'new setting "focus" gets its default (Kapitel 2)');
-  ok(pr.overview().length === 27 && pr.overview().filter(o => BB.model.unitOf(o.id) === 'k2').every(o => o.n === 0), 'new skills appear empty next to the old ones');
+  ok(pr.settings().focus === 'k3' && pr.settings().goalDate === '2026-12-04' && pr.settings().goalLabel === 'Gelingensnachweis', 'old data: focus and countdown move once to Kapitel 3 / Gelingensnachweis');
+  ok(pr.overview().length === 38 && pr.overview().filter(o => BB.model.unitOf(o.id) !== 'k1').every(o => o.n === 0), 'new skills appear empty next to the old ones');
+  pr.setSetting('focus', 'k2'); pr.setSetting('goalDate', '2027-01-20');
+  const back = new BB.Progress('lukas', W.localStorage);
+  ok(back.settings().focus === 'k2' && back.settings().goalDate === '2027-01-20', 'the switch happens only once – the parent page decides afterwards', back.settings());
+  pr.setSetting('focus', 'k3');
   const s = BB.session.create(pr, { mode: 'fehler' }); const t = s.next();
   ok(t && t.gen === 'g2u' && t.fromMistake, 'old mistakes still come back in Fehlertraining', t && t.gen);
   pr.save(); const again = new BB.Progress('lukas', W.localStorage);
@@ -184,7 +188,7 @@ const SOL = { firstTry: false, ok: false, tries: 2, hint: 4, solution: true, sec
 
 // ---- focus on Kapitel 2: Heute üben compares every day, exam = Klassenarbeit topic
 {
-  const { BB, pr } = fresh(); let k2 = 0, n = 0, cmpDays = 0;
+  const { BB, pr } = fresh(); pr.setSetting('focus', 'k2'); let k2 = 0, n = 0, cmpDays = 0;
   for (let d = 0; d < 20; d++) {
     const s = BB.session.create(pr, { mode: 'heute' }); let t, cmp = false;
     while ((t = s.next())) { n++; if (BB.model.unitOf(t.skill) === 'k2') k2++; if (t.skill === 'vergleichen' || t.skill === 'gleichnamig') cmp = true; s.done(t, RIGHT); }
@@ -247,7 +251,7 @@ const SOL = { firstTry: false, ok: false, tries: 2, hint: 4, solution: true, sec
 
 // ---- simulated learner, 21 days, Kapitel 2 in focus: comparing is hard at first
 {
-  const { BB, pr } = fresh();
+  const { BB, pr } = fresh(); pr.setSetting('focus', 'k2');
   const ability = { vergleichen: 0.35, gleichnamig: 0.45, ordnen: 0.4, vgl_warum: 0.45 }; const count = {};
   for (let day = 0; day < 21; day++) {
     const s = BB.session.create(pr, { mode: 'heute' }); let t;

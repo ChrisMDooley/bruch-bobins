@@ -1,5 +1,5 @@
 /*
- * lessons.js — LERNEN: modules A–H. Each topic: Erklärung → Beispiel → geführte Aufgabe →
+ * lessons.js — LERNEN: modules A–T. Each topic: Erklärung → Beispiel → geführte Aufgabe →
  * selbstständige Aufgaben → Wiederholung (the skills come back in "Heute üben").
  * Always CONCRETE → VISUAL → MATHEMATICAL. Short lines, important numbers highlighted.
  *
@@ -209,6 +209,114 @@
       { t: 'rule', title: 'Aufsteigend & absteigend', lines: ['*aufsteigend*: vom kleinsten zum größten – mit <', '*absteigend*: vom größten zum kleinsten – mit >', 'Tipp: Prüfe am Ende jedes Paar, das nebeneinandersteht.'] },
       { t: 'guided', task: { gen: 'ordnen', level: 1 } },
       { t: 'self', tasks: [{ gen: 'ordnen', level: 1 }, { gen: 'ordnen', level: 2 }, { gen: 'zahlenstrahl', level: 2 }, { gen: 'ordnen', level: 2 }, { gen: 'warum2', level: 1, params: { id: 'ordnen-gleich', o: 2 } }] },
+      { t: 'review' }
+    ],
+
+    // ================================================================ Kapitel 3: Brüche, Dezimalzahlen und Prozente
+    O: [
+      { t: 'explain', title: 'Zehntel und Hundertstel', robin: 'Robin teilt eine Schokolade in *10* gleiche Stücke. Ein Stück ist ein *Zehntel*.',
+        lines: ['{1/10} = [0,1]   (null Komma eins)', '{3/10} = [0,3]', 'Teilt man jedes Zehntel noch einmal in 10, gibt es *100* Stücke: Hundertstel.', '{1/100} = [0,01]   {37/100} = [0,37]'],
+        visuals: [{ type: 'bar', kind: 'schokolade', rows: 1, cols: 10, shaded: [0, 1, 2] }, { type: 'bar', kind: 'rechteck', rows: 10, cols: 10, shaded: range(37) }] },
+      { t: 'explain', title: 'Die Stellenwerttafel', lines: ['Nach dem Komma kommen *Zehntel*, *Hundertstel*, *Tausendstel* – immer weiter.', '0,375 = 3 Zehntel + 7 Hundertstel + 5 Tausendstel', '*Achtung:* Wir schieben keine Kommas! Wir überlegen, an welcher *Stelle* der Stellenwerttafel jede Ziffer steht.'],
+        visual: { type: 'placetab', int: 0, digits: [3, 7, 5] } },
+      { t: 'example', title: 'Leere Stellen bekommen eine 0', lines: ['{7/100} sind 7 *Hundertstel*. Zehntel gibt es keine → dort steht eine *0*.', '{7/100} = [0,07]   (nicht 0,7 – das wären 7 Zehntel!)', '5 Zehntel + 2 Tausendstel = [0,502]'],
+        visual: { type: 'placetab', int: 0, digits: [0, 7] } },
+      { t: 'explain', title: 'Nullen am Ende', lines: ['0,7 = 0,70 = 0,700', '7 Zehntel = 70 Hundertstel = 700 Tausendstel – gleich viel!', 'Nullen *am Ende* hinter dem Komma ändern den Wert nicht. Nullen *dazwischen* schon: 0,07 ≠ 0,7.'],
+        visual: { type: 'numline', max: 1, ticks: [10, 100], marks: [{ n: 7, d: 10, col: 0, text: '0,7 = 0,70' }] } },
+      { t: 'rule', title: 'Merke', lines: ['1. Stelle nach dem Komma: *Zehntel*', '2. Stelle: *Hundertstel*', '3. Stelle: *Tausendstel*', 'Leere Stellen füllst du mit 0.'] },
+      { t: 'walk', title: 'Nachbarzahlen und in Schritten zählen', steps: [
+        { line: '0,37 liegt zwischen den Zehnteln [0,3] und [0,4].', visual: { type: 'numline', max: 1, ticks: [10, 100], marks: [{ n: 37, d: 100, col: 0, text: '0,37' }] } },
+        { line: 'Die Nachbar-Hundertstel von 0,37 sind [0,36] und [0,38].', visual: { type: 'numline', max: 1, ticks: [10, 100], marks: [{ n: 36, d: 100, col: 1, text: '0,36' }, { n: 38, d: 100, col: 2, text: '0,38', below: true }] } },
+        { line: 'In Zehntelschritten zählen: 0,7 · 0,8 · 0,9 · [1,0] – nach 9 Zehnteln kommt *1 Ganzes*, nicht „0,10“!' },
+        { line: 'In Hundertstelschritten: 0,97 · 0,98 · 0,99 · [1,00] – 10 Hundertstel sind 1 Zehntel.' },
+        { line: 'In Schritten von 0,05: 0,85 · 0,9 · 0,95 · [1]' }] },
+      { t: 'explain', title: 'Genau dazwischen', lines: ['Zwischen 0,3 und 0,4 ist doch kein Platz? Doch!', 'Schreibe sie als Hundertstel: 0,30 und 0,40.', 'Genau in der Mitte liegt [0,35]. Dazwischen liegen noch 0,31; 0,32; … 0,39.'],
+        visual: { type: 'numline', max: 1, ticks: [10, 100], marks: [{ n: 35, d: 100, col: 0, text: '0,35' }] } },
+      { t: 'guided', task: { gen: 'stellenwert', level: 1, want: 'tafel' } },
+      { t: 'guided', task: { gen: 'nachbar', level: 1, params: { v: 'nach', x: 900, s: 100 } } },
+      { t: 'self', tasks: [{ gen: 'stellenwert', level: 1, want: 'name' }, { gen: 'stellenwert', level: 2, want: 'zerlegen' }, { gen: 'nachbar', level: 1, want: 'nachbarn' }, { gen: 'dstrahl', level: 1, want: 'lesen' }, { gen: 'nachbar', level: 2, want: 'reihe' }, { gen: 'stellenwert', level: 2, want: 'wert' }, { gen: 'warum3', level: 1, params: { id: 'stellentafel', o: 1 } }] },
+      { t: 'rule', title: 'Kurz gemerkt', lines: ['Zehntel · Hundertstel · Tausendstel – Stelle für Stelle nach dem Komma.', 'Leere Stellen: 0. Nullen am Ende darf man weglassen.', 'Beim Zählen: 10 Hundertstel = 1 Zehntel, 10 Zehntel = 1 Ganzes.'] },
+      { t: 'review' }
+    ],
+    P: [
+      { t: 'explain', title: 'Eine Zahl – drei Schreibweisen', robin: 'Robin hat ein Viertel der Fläche angemalt: 25 von 100 Kästchen.',
+        lines: ['als Bruch: {1/4} = {25/100}', 'als Dezimalzahl: [0,25]', 'in Prozent: [25 %]', 'Brüche, Dezimalzahlen und Prozente stellen *die gleichen Zahlen* dar.'],
+        visual: { type: 'bar', kind: 'rechteck', rows: 10, cols: 10, shaded: range(25) } },
+      { t: 'walk', title: 'Weg 1: Nenner 10, 100 oder 1000', steps: [
+        { line: '{3/8}: Mit welcher Zahl wird aus 8 eine Stufenzahl (10, 100, 1000)?' },
+        { line: '8 · 125 = [1000]. Also mit 125 erweitern.' },
+        { line: '{3/8} = {3 · 125/8 · 125} = {375/1000}' },
+        { line: '{375/1000} sind 375 Tausendstel → in die Stellenwerttafel: [0,375]', visual: { type: 'placetab', int: 0, digits: [3, 7, 5] } },
+        { line: 'Und in Prozent: [37,5 %]' }] },
+      { t: 'example', title: 'Manchmal erst kürzen', lines: ['{9/12}: 12 passt in keine Stufenzahl. Aber kürzen geht: {9/12} = {3/4}.', '{3/4} = {75/100} = [0,75]', '{21/300}: durch 3 kürzen → {7/100} = [0,07]'] },
+      { t: 'example', title: 'Und zurück: Dezimalzahl → Bruch', lines: ['Zähle die Stellen nach dem Komma: 0,35 hat 2 Stellen → *Hundertstel*.', '0,35 = {35/100}', 'Vollständig kürzen (durch 5): {35/100} = [{7/20}]'], visual: { type: 'placetab', int: 0, digits: [3, 5] } },
+      { t: 'explain', title: 'Vorsicht, Falle!', lines: ['{3/4} ≠ 0,34 ✗ – Zähler und Nenner darf man nicht hintereinander schreiben. {3/4} = 3 : 4 = 0,75 ✓', '{7/100} ≠ 0,7 ✗ – Hundertstel stehen an der 2. Stelle: 0,07 ✓', '0,35 ≠ {3/5} ✗ – 0,35 = {35/100} = {7/20} ✓'] },
+      { t: 'rule', title: 'Merke', lines: ['Bruch → Dezimalzahl: Erweitern oder Kürzen, bis der Nenner *10, 100 oder 1000* ist. Dann die Stellenwerttafel.', 'Dezimalzahl → Bruch: Stellen zählen → Nenner 10, 100, 1000 → kürzen.'] },
+      { t: 'guided', task: { gen: 'bruch2dez', level: 1, params: { n: 3, d: 4, mode: 'steps' } } },
+      { t: 'guided', task: { gen: 'dez2bruch', level: 1, params: { k: 350, steps: 1 } } },
+      { t: 'self', tasks: [{ gen: 'bruch2dez', level: 1 }, { gen: 'dez2bruch', level: 1 }, { gen: 'bruch2dez', level: 2 }, { gen: 'dez2bruch', level: 2 }, { gen: 'bruch2dez', level: 2 }, { gen: 'warum3', level: 1, params: { id: 'dreiacht', o: 2 } }] },
+      { t: 'rule', title: 'Kurz gemerkt', lines: ['{3/8} = {375/1000} = 0,375 = 37,5 %', 'Erst kürzen hilft oft: {9/12} = {3/4} = 0,75.', '0,35 = {35/100} = {7/20}'] },
+      { t: 'review' }
+    ],
+    Q: [
+      { t: 'explain', title: 'Wenn keine Stufenzahl passt', lines: ['{4/7}: 7 passt in 10, 100, 1000 … *nie* ohne Rest.', 'Dann hilft nur eine *Division*: Der Bruchstrich heißt „geteilt durch“.', '{4/7} = 4 : 7'] },
+      { t: 'walk', title: 'Schriftlich teilen: 4 : 7', steps: [
+        { line: '4 : 7 = [0] Rest 4 → Komma setzen, eine 0 anhängen.' },
+        { line: '40 : 7 = [5] Rest 5   → 0,5' },
+        { line: '50 : 7 = [7] Rest 1   → 0,57' },
+        { line: '10 : 7 = [1] Rest 3   → 0,571' },
+        { line: '30 : 7 = [4] Rest 2   → 0,5714' },
+        { line: '20 : 7 = [2] Rest 6   → 0,57142 … Das ist die *5. Stelle*.' },
+        { line: 'Die 5. Stelle ist eine 2 → *abrunden*: {4/7} ≈ [0,5714] ≙ [57,14 %]' }] },
+      { t: 'rule', title: 'Runden', lines: ['Berechne immer bis zur *5.* Nachkommastelle und runde auf die *4.* Stelle.', '5. Stelle 0, 1, 2, 3, 4 → abrunden.   5, 6, 7, 8, 9 → aufrunden.', '{5/7} = 0,71428… → die 5. Stelle ist 8 → [0,7143] ≙ [71,43 %]', '*Achtung!* Auch bei Prozent die Rundung beachten.'] },
+      { t: 'explain', title: 'Periodische Zahlen', lines: ['{1/9} = 1 : 9 = 0,1111… – die 1 wiederholt sich immer weiter.', 'Man schreibt einen *Strich* über die Ziffern, die sich wiederholen: {1/9} = [0,⟨1⟩] ≈ 11,11 %', '{5/11} = 0,454545… = [0,⟨45⟩]', '{23/90} = 0,25555… = [0,2⟨5⟩] – nur die 5 wiederholt sich.', 'Solche Zahlen heißen *periodisch*. Der Teil unter dem Strich heißt *Periode*.'],
+        visual: { type: 'bar', kind: 'rechteck', rows: 3, cols: 3, shaded: [0] } },
+      { t: 'explain', title: 'So tippst du die Periode ein', lines: ['Ins erste Feld: alles *vor* der Periode, z. B. [0,2]', 'Ins Feld *Periode*: nur die Ziffern unter dem Strich, z. B. [5]', 'Daneben siehst du, was du geschrieben hast: 0,2⟨5⟩', 'Bei {1/9}: erstes Feld [0,] (oder 0), Periode [1] → 0,⟨1⟩'] },
+      { t: 'explain', title: 'Woran erkennst du es?', lines: ['Beim Teilen: Kommt ein *Rest* wieder, der schon einmal da war, dann wiederholen sich ab da auch die Ziffern.', '1 : 3: Rest 1, Rest 1, Rest 1 … → 0,⟨3⟩', '{3/8} hört auf (Rest 0) – {3/7} nie. Das liegt am Nenner: 8 passt in 1000, 7 in keine Stufenzahl.'] },
+      { t: 'rule', title: 'Welcher Weg?', lines: ['1. Kann man kürzen? Dann zuerst kürzen.', '2. Passt der Nenner in 10, 100 oder 1000? → *erweitern*.', '3. Sonst → *Division*: bis zur 5. Stelle rechnen, auf die 4. runden – oder die Periode schreiben.'] },
+      { t: 'guided', task: { gen: 'periode', level: 1, params: { v: 'schreiben', n: 1, d: 9 } } },
+      { t: 'guided', task: { gen: 'dez_div', level: 2, params: { n: 4, d: 7 } } },
+      { t: 'self', tasks: [{ gen: 'periode', level: 1, want: 'lesen' }, { gen: 'periode', level: 2, want: 'schreiben' }, { gen: 'dez_div', level: 1 }, { gen: 'periode', level: 2, want: 'weg' }, { gen: 'dez_div', level: 2 }, { gen: 'periode', level: 3, want: 'schreiben' }, { gen: 'warum3', level: 1, params: { id: 'runden', o: 0 } }] },
+      { t: 'rule', title: 'Kurz gemerkt', lines: ['Kein Nenner 10, 100, 1000 möglich → Zähler : Nenner.', 'Bis zur 5. Stelle rechnen, auf die 4. runden; Prozent dann mit 2 Stellen: ≈ 57,14 %.', 'Wiederholt sich etwas: Strich drüber – 0,⟨3⟩, 0,⟨45⟩, 0,2⟨5⟩.'] },
+      { t: 'review' }
+    ],
+    R: [
+      { t: 'explain', title: 'Prozent heißt „von Hundert“', robin: 'Von 100 Kästchen sind 40 gefärbt.', lines: ['40 von 100 = {40/100} = [40 %]', '1 % = {1/100} = 0,01', '100 % = {100/100} = 1 Ganzes'],
+        visual: { type: 'bar', kind: 'rechteck', rows: 10, cols: 10, shaded: range(40) } },
+      { t: 'example', title: 'Bruch → Prozent', lines: ['Auf Hundertstel bringen: {3/5} = {60/100} = [60 %]', 'Oder über die Dezimalzahl: {3/8} = 0,375 = [37,5 %]', 'Prozent = Dezimalzahl *mal 100*: 0,375 → 37,5'] },
+      { t: 'example', title: 'Dezimalzahl ↔ Prozent', lines: ['0,25 = 25 Hundertstel = [25 %]', '0,07 = 7 Hundertstel = [7 %]   (nicht 70 %!)', '0,5 = 0,50 = 50 Hundertstel = [50 %]', 'Zurück: 8 % = 8 Hundertstel = [0,08]'], visual: { type: 'placetab', int: 0, digits: [0, 7] } },
+      { t: 'example', title: 'Prozent → Bruch', lines: ['35 % = {35/100}', 'Vollständig kürzen (durch 5): [{7/20}]', '12,5 % = 0,125 = {125/1000} = [{1/8}]'] },
+      { t: 'explain', title: '100 % und mehr', lines: ['100 % ist ein Ganzes.', '{5/4} = 1,25 = [125 %] – mehr als ein Ganzes.'],
+        visual: { type: 'numline', max: 2, ticks: [4], marks: [{ n: 1, d: 1, col: 0, text: '100 %' }, { n: 5, d: 4, col: 1, text: '125 %', below: true }] } },
+      { t: 'rule', title: 'Merke', lines: ['Prozent = Hundertstel.', 'Dezimalzahl → Prozent: mal 100.   Prozent → Dezimalzahl: geteilt durch 100.', 'Prozent → Bruch: über 100 schreiben, dann kürzen.'] },
+      { t: 'guided', task: { gen: 'prozent', level: 1, params: { v: 'b2p', k: 750, kz: 0 } } },
+      { t: 'guided', task: { gen: 'prozent_gitter', level: 1, params: { k: 30, as: 'pct' } } },
+      { t: 'self', tasks: [{ gen: 'prozent', level: 1, want: 'd2p' }, { gen: 'prozent', level: 1, want: 'p2d' }, { gen: 'prozent', level: 2, want: 'p2b' }, { gen: 'prozent_gitter', level: 2 }, { gen: 'dz_sach', level: 1, want: 'anteil' }, { gen: 'prozent', level: 2, want: 'b2p' }, { gen: 'warum3', level: 1, params: { id: 'komma', o: 1 } }] },
+      { t: 'review' }
+    ],
+    S: [
+      { t: 'explain', title: 'Diese Zahlen auswendig wissen', lines: ['{1/10} = 0,1 = 10 %', '{1/100} = 0,01 = 1 %', '{1/5} = 0,2 = 20 %', '{1/4} = 0,25 = 25 %', '{1/3} = 0,⟨3⟩ ≈ 33,33 %', '{1/2} = 0,5 = 50 %', '{1/9} = 0,⟨1⟩ ≈ 11,11 %', '{2/3} = 0,⟨6⟩ ≈ 66,67 %', '{1/8} = 0,125 = 12,5 %'] },
+      { t: 'explain', title: 'Daraus ableiten', lines: ['Wer diese Zahlen kennt, spart viel Zeit – und kann prüfen, ob eine Umrechnung stimmt.', '{3/4} = 3 · 0,25 = [0,75] = 75 %', '{3/8} = 3 · 0,125 = [0,375] = 37,5 %', '{2/5} = 2 · 0,2 = [0,4] = 40 %', '{1/20} ist die Hälfte von {1/10}: [0,05] = 5 %'] },
+      { t: 'explain', title: 'Lerntipp: Kärtchen', lines: ['Vorderseite: der Bruch. Rückseite: Dezimalzahl und Prozent.', 'Wiederhole so oft, bis du sie in *beide Richtungen* „wie aus der Pistole geschossen“ nennen kannst.', 'Dafür gibt es hier die *🃏 Lernkarten* (unter Werkzeuge).'],
+        visual: { type: 'bar', kind: 'rechteck', rows: 3, cols: 3, shaded: [0] } },
+      { t: 'guided', task: { gen: 'merk', level: 1, params: { n: 1, d: 8, dir: 'f2d' } } },
+      { t: 'self', tasks: [{ gen: 'merk', level: 1, want: 'f2d' }, { gen: 'merk', level: 1, want: 'f2p' }, { gen: 'merk', level: 1, want: 'd2f' }, { gen: 'merk', level: 1, want: 'p2f' }, { gen: 'merk', level: 2, want: 'f2d' }, { gen: 'merk', level: 2, want: 'd2p' }, { gen: 'warum3', level: 1, params: { id: 'gleich', o: 2 } }] },
+      { t: 'review' }
+    ],
+    T: [
+      { t: 'explain', title: 'Dezimalzahlen vergleichen', lines: ['0,5 oder 0,45? Viele denken: 45 > 5. *Falsch!*', 'Hänge Nullen an, bis beide gleich viele Stellen haben: 0,50 und 0,45.', 'Jetzt Stelle für Stelle von links: 5 Zehntel > 4 Zehntel → [0,5 > 0,45]'],
+        visual: { type: 'numline', max: 1, ticks: [10, 100], marks: [{ n: 45, d: 100, col: 0, text: '0,45' }, { n: 5, d: 10, col: 1, text: '0,5', below: true }] } },
+      { t: 'walk', title: 'Gemischt vergleichen: {3/5} oder 0,58?', steps: [
+        { line: 'Bringe beide in dieselbe Form – am einfachsten Dezimalzahlen.' },
+        { line: '{3/5} = {6/10} = [0,6]' },
+        { line: 'Gleich viele Stellen: 0,60 und 0,58' },
+        { line: '6 Zehntel > 5 Zehntel → [{3/5} > 0,58]', visual: { type: 'numline', max: 1, ticks: [10, 100], marks: [{ n: 58, d: 100, col: 0, text: '0,58' }, { n: 3, d: 5, col: 1, text: '3/5 = 0,6', below: true }] } }] },
+      { t: 'explain', title: 'Ordnen auf dem Zahlenstrahl', lines: ['{3/25} = 0,12   ·   20 %   ·   {1/2} = 0,5   ·   {7/10} = 0,7   ·   90 %', 'Gleich große Zahlen (z. B. {5/10}, {1/2} und 50 %) sind *ein* Punkt – beim Ordnen stehen sie nebeneinander.'],
+        visual: { type: 'numline', max: 1, ticks: [10], marks: [{ n: 3, d: 25, col: 0, text: '3/25' }, { n: 1, d: 5, col: 1, text: '20 %', below: true }, { n: 1, d: 2, col: 2, text: '1/2' }, { n: 7, d: 10, col: 3, text: '0,7', below: true }, { n: 9, d: 10, col: 0, text: '90 %' }] } },
+      { t: 'rule', title: 'Merke', lines: ['Mehr Ziffern heißt *nicht* größer.', 'Gleich viele Stellen machen (Nullen anhängen), dann Stelle für Stelle von links vergleichen.', 'Gemischt? Erst alles in Dezimalzahlen umwandeln.'] },
+      { t: 'guided', task: { gen: 'dez_vergleich', level: 1, want: 'dd' } },
+      { t: 'guided', task: { gen: 'dez_ordnen', level: 2 } },
+      { t: 'self', tasks: [{ gen: 'dez_vergleich', level: 2, want: 'mix' }, { gen: 'dez_vergleich', level: 2, want: 'dd' }, { gen: 'dez_ordnen', level: 1 }, { gen: 'dz_sach', level: 2, want: 'wer' }, { gen: 'dez_ordnen', level: 3 }, { gen: 'dstrahl', level: 2, want: 'finde' }, { gen: 'warum3', level: 1, params: { id: 'laenger', o: 0 } }] },
       { t: 'review' }
     ]
   };

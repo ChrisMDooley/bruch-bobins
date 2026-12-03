@@ -34,6 +34,7 @@ function keyInput(a) {
     case 'jug': return { ml: a.target };
     case 'table': return { cells: a.slots.map(sl => sl.kind === 'num' ? { x: sl.value } : { n: sl.value.n, d: sl.value.d }) };
     case 'order': return { order: a.correct.slice() };
+    case 'dec': return { s: a.key.s, per: a.key.per || '' };
   }
   throw new Error('no key for ' + a.type);
 }
@@ -48,6 +49,7 @@ function wrongInput(a) {
     case 'choice': { if (Array.isArray(a.correct)) return { ids: a.correct.slice(1) }; const o = a.options.find(x => x.id !== a.correct); return { id: o.id }; }
     case 'shade': return { count: a.need + 1 };
     case 'jug': return { ml: a.target + 50 };
+    case 'dec': { const k = a.key; const m = /^(\d+)(?:,(\d*))?$/.exec(k.s); const last = m[2] && m[2].length ? m[2].slice(0, -1) + ((+m[2].slice(-1) + 1) % 10) : ''; return { s: m[2] && m[2].length ? m[1] + ',' + last : String(+m[1] + 1), per: k.per }; }
   }
 }
 function texts(t) {
@@ -62,9 +64,11 @@ function markupOK(s) {
   const c = ch => (s.match(new RegExp('\\' + ch, 'g')) || []).length;
   if (c('{') !== c('}') || c('[') !== c(']') || c('*') % 2) return false;
   if (/\{\d+\/0\}/.test(s)) return false;
+  if (c('⟨') !== c('⟩')) return false;
   return true;
 }
 
+{ const ids = G.list.map(g => g.id); ok(ids.every((x, i) => ids.indexOf(x) === i), 'generator ids are unique', ids.filter((x, i) => ids.indexOf(x) !== i)); }
 const N = +(process.argv.find(a => /^--n=/.test(a)) || '--n=400').slice(4);
 const show = process.argv.includes('--show');
 G.list.forEach(g => {

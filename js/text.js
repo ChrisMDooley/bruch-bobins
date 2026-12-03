@@ -65,6 +65,7 @@
       .replace(/\{(\d+) (\d+)\/(\d+)\}/g, function (_, w, n, d) { return mixedWords(+w, +n, +d); })
       .replace(/\{(\d+)\/(\d+)\}/g, function (_, n, d) { return fracWords(+n, +d); })
       .replace(/[\[\]*]/g, '')
+      .replace(/⟨(\d+)⟩/g, function (_, d) { return ' Periode ' + d.split('').join(' '); })
       .replace(/(\d)\s*:\s*(\d)/g, '$1 geteilt durch $2')
       .replace(/(\d)\s*·\s*(\d)/g, '$1 mal $2')
       .replace(/\s<\s/g, ' ist kleiner als ').replace(/\s>\s/g, ' ist größer als ').replace(/\s▢\s/g, ' … ')
@@ -90,7 +91,7 @@
   // Render markup into a DOM fragment (all text escaped — built with text nodes only).
   function rich(s, into) {
     var doc = root.document, frag = into || doc.createDocumentFragment();
-    var re = /\{(\d+ [·:] \d+)\/(\d+ [·:] \d+)\}|\{(\d+) (\d+)\/(\d+)\}|\{(\d+)\/(\d+)\}|\[([^\]]+)\]|\*([^*]+)\*/g, last = 0, m;
+    var re = /\{(\d+ [·:] \d+)\/(\d+ [·:] \d+)\}|\{(\d+) (\d+)\/(\d+)\}|\{(\d+)\/(\d+)\}|\[([^\]]+)\]|\*([^*]+)\*|⟨(\d+)⟩/g, last = 0, m;
     s = String(s);
     while ((m = re.exec(s))) {
       if (m.index > last) frag.appendChild(doc.createTextNode(s.slice(last, m.index)));
@@ -98,6 +99,7 @@
       else if (m[3]) frag.appendChild(fracEl(m[4], m[5], m[3]));
       else if (m[6]) frag.appendChild(fracEl(m[6], m[7]));
       else if (m[8]) { var q = doc.createElement('span'); q.className = 'qty'; rich(m[8], q); frag.appendChild(q); }
+      else if (m[10]) { var pe = doc.createElement('span'); pe.className = 'per'; pe.textContent = m[10]; pe.setAttribute('aria-label', 'Periode ' + m[10].split('').join(' ')); frag.appendChild(pe); }
       else { var b = doc.createElement('b'); rich(m[9], b); frag.appendChild(b); }
       last = re.lastIndex;
     }
@@ -114,7 +116,7 @@
   function euro(ct) { var e = Math.floor(ct / 100), c = ct % 100; return c ? e + ',' + (c < 10 ? '0' : '') + c + ' €' : e + ' €'; }
   // {2 · 4/3 · 4}: the calculation stacked like a fraction
   function fx(n, op, k, d) { return '{' + n + ' ' + op + ' ' + k + '/' + d + ' ' + op + ' ' + k + '}'; }
-  function plain(s) { return String(s).replace(/\{(\d+ [·:] \d+)\/(\d+ [·:] \d+)\}/g, '($1)/($2)').replace(/\{(\d+) (\d+)\/(\d+)\}/g, '$1 $2/$3').replace(/\{(\d+)\/(\d+)\}/g, '$1/$2').replace(/[\[\]*]/g, ''); }
+  function plain(s) { return String(s).replace(/\{(\d+ [·:] \d+)\/(\d+ [·:] \d+)\}/g, '($1)/($2)').replace(/\{(\d+) (\d+)\/(\d+)\}/g, '$1 $2/$3').replace(/\{(\d+)\/(\d+)\}/g, '$1/$2').replace(/[\[\]*]/g, '').replace(/⟨(\d+)⟩/g, function (_, d) { return d.split('').map(function (c) { return c + '\u0305'; }).join(''); }); }
 
   root.BB = root.BB || {};
   root.BB.text = { word: word, count: count, countAcc: countAcc, cap: cap, denomWord: denomWord, fracWords: fracWords, mixedWords: mixedWords, stripName: stripName,

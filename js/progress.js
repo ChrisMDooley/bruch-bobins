@@ -13,7 +13,7 @@
   var M = root.BB.model;
   var DAY = 86400000, MIN = 60000;
   var BOX = [0, 10 * MIN, 20 * 3600000, 2 * DAY, 4 * DAY, 9 * DAY];   // review intervals
-  var DEFAULT_GOAL = '2026-10-19';
+  var DEFAULT_GOAL = '2026-12-04';
 
   function now() { return Date.now(); }
   function dayKey(t) { var d = new Date(t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -37,7 +37,7 @@
   P.blank = function () {
     return { v: 1, created: now(), skills: {}, log: [], wrong: [], modules: {}, sessions: [],
              coins: { log: [], days: {}, mastery: {}, modules: {} },
-             settings: { goalDate: DEFAULT_GOAL, goalLabel: 'Schulbeginn', timer: false, font: '', voice: '', slowRate: 0.8, focus: 'k2' } };
+             settings: { goalDate: DEFAULT_GOAL, goalLabel: 'Gelingensnachweis', timer: false, font: '', voice: '', slowRate: 0.8, focus: 'k3', k3: 1 } };
   };
   P.load = function () {
     var d = null;
@@ -45,6 +45,10 @@
     var b = this.blank();
     if (!d || d.v !== 1) return b;
     for (var k in b) if (!(k in d)) d[k] = b[k];
+    // Kapitel 3 arrived (3.12.2026) with the Gelingensnachweis on 4.12.: once, switch the focus and the countdown to it.
+    // Afterwards the parent page decides again.
+    if (d.settings && !d.settings.k3) { d.settings.k3 = 1; d.settings.focus = 'k3'; if (!d.settings.goalDate || d.settings.goalDate < '2026-12-04') { d.settings.goalDate = '2026-12-04'; d.settings.goalLabel = 'Gelingensnachweis'; }
+      try { this.storage && this.storage.setItem(this.key, JSON.stringify(d)); } catch (e) { /* keep going */ } }
     for (var s in b.settings) if (!(s in d.settings)) d.settings[s] = b.settings[s];
     for (var c in b.coins) if (!(c in d.coins)) d.coins[c] = b.coins[c];
     return d;
