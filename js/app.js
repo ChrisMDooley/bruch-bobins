@@ -61,11 +61,12 @@
       return app.setView(h('section', { class: 'menu narrow' }, [h('h1', { class: 'screen-h', text: '🎯 Fehlertraining' }), U.robinSays(app.robin('happy', 64), 'Gerade gibt es keine Fehler zum Verbessern. Super!'),
         h('div', { class: 'row' }, [h('button', { class: 'btn primary', type: 'button', text: 'Heute üben', onclick: function () { start('heute'); } })])]), { back: true });
     }
-    var s = BB.session.create(progress, { mode: mode, skill: opts.skill });
+    var s = BB.session.create(progress, { mode: mode, skill: opts.skill, blueprint: opts.blueprint, gens: opts.gens });
     history.replaceState(null, '', '#/runde');
     var title = TITLES[mode] || '';
     if (mode === 'skill') title = '🔁 ' + BB.model.skill(opts.skill).label;
-    BB.practice.run(app, s, { title: title, timer: !!opts.timer, again: opts });
+    if (opts.title) title = opts.title;
+    BB.practice.run(app, s, { title: title, timer: !!opts.timer, again: opts, after: opts.after });
   }
 
   // ---------------------------------------------------------------- router
@@ -82,6 +83,8 @@
     if (r === 'werkstatt') return S.werkstatt(app);
     if (r === 'labor') return S.labor(app);
     if (r === 'karten') return S.karten(app);
+    if (r === 'diagnose') return S.diagStart(app);
+    if (/^diagnose\/[A-E]$/.test(r)) return S.diagArea(app, r.slice(9));
     if (r === 'eltern') return S.parent(app);
     if (r === 'runde') return S.home(app);           // a reload during a round → start page
     S.home(app);

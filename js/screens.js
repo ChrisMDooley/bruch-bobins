@@ -27,6 +27,7 @@
       h('button', { class: 'today-btn', type: 'button', 'data-menu': 'heute', onclick: function () { app.start('heute'); } }, [
         h('span', { class: 'tb-icon', text: '▶' }),
         h('span', { class: 'tb-text' }, [h('span', { class: 'tb-title', text: 'Heute üben' }), h('span', { class: 'tb-sub', text: st.focus === 'k1' ? '10 Aufgaben: Wiederholen · Bilder · Umwandeln · Sachaufgaben · Warum?' : st.focus === 'k3' ? '10 Aufgaben: Dezimalzahlen · Prozente · Periode & Runden · Vergleichen · Warum?' : '10 Aufgaben: Wiederholen · Bilder · Erweitern & Kürzen · Vergleichen · Warum?' })])]),
+      diagSection(app),
       wrongN >= 3 ? h('button', { class: 'problem-card', type: 'button', 'data-menu': 'fehler-card', onclick: function () { app.start('fehler'); } }, [
         h('span', { class: 'pc-icon', text: '🎯' }), h('span', {}, [h('b', { text: 'Fehlertraining' }), h('span', { class: 'note', text: ' – ' + wrongN + ' Aufgaben, die du jetzt verbessern kannst' })])]) : null,
       h('h2', { class: 'group-h', text: '📘 Lernen' })].concat(unitOrder(st).map(function (u) {
@@ -52,6 +53,47 @@
     ])));
     app.setView(v);
   }
+  // ---------------------------------------------------------------- Kurzdiagnose (sheet of 3.12.2026): "Bin ich bereit für den Gelingensnachweis?"
+  // The whole sheet (12 tasks, no help, then "Meine Entscheidung") and one button per area A–E for targeted practice.
+  function diagSection(app) {
+    var st = app.progress.settings(), last = st.diag || null, A = BB.diag.AREAS;
+    if (st.focus !== 'k3' && !last) return null;
+    return h('div', { class: 'diag-box', 'data-menu': 'diagnose' }, [
+      h('h2', { class: 'group-h', text: '📝 Kurzdiagnose: Bin ich bereit?' }),
+      h('p', { class: 'note', text: 'Wie das Blatt aus der Schule: erst ohne Hilfe testen, dann nur dort üben, wo es noch hakt.' }),
+      h('button', { class: 'btn primary diag-start', type: 'button', 'data-diag': 'all', onclick: function () { diagStart(app); } }, [h('span', { text: '▶ Ganze Kurzdiagnose' }), h('span', { class: 'small', text: ' · 12 Aufgaben ohne Hilfe' })]),
+      h('div', { class: 'diag-areas' }, A.map(function (a) {
+        var r = last && last.res ? last.res[a.id] : null;
+        return h('button', { class: 'diag-area' + (r === true ? ' ok' : r === false ? ' more' : ''), type: 'button', 'data-diag': a.id, onclick: function () { diagArea(app, a.id); } }, [
+          h('span', { class: 'da-letter', text: a.id }), h('span', { class: 'da-title', text: a.title }),
+          h('span', { class: 'da-state', text: r === true ? '✓ sicher' : r === false ? 'noch üben' : 'üben' })]);
+      }))]);
+  }
+  function diagStart(app) { app.start('pruefung', { blueprint: BB.diag.SHEET, title: '📝 Kurzdiagnose', after: function (sum, results) { diagEnd(app, sum, results); } }); }
+  function diagArea(app, id) { var a = BB.diag.byId[id]; app.start('ueben', { gens: a.practice, title: a.icon + ' ' + id + ' · ' + a.title }); }
+  function diagEnd(app, sum, results) {
+    var res = {}, right = 0;
+    results.forEach(function (x) { var a = x.t.area; if (!a) return; if (!(a in res)) res[a] = true; if (!x.r.ok) res[a] = false; else right++; });
+    app.progress.setSetting('diag', { ts: Date.now(), res: res, right: right, n: results.length });
+    var weak = BB.diag.AREAS.filter(function (a) { return res[a.id] === false; }), wrongTasks = results.filter(function (x) { return !x.r.ok; });
+    var table = h('table', { class: 'diag-table' }, [h('tr', {}, [h('th', { text: 'Bereich' }), h('th', { text: 'sicher' }), h('th', { text: 'noch üben' }), h('th', { text: 'Woran merke ich es?' })])].concat(BB.diag.AREAS.map(function (a) {
+      var ok = res[a.id] === true;
+      return h('tr', { class: ok ? 'ok' : 'more' }, [h('td', { text: a.id + ' · ' + a.title }), h('td', { class: 'mk', text: ok ? '✓' : '' }), h('td', { class: 'mk', text: ok ? '' : '✗' }), h('td', {}, [h('span', { text: a.check }),
+        ok ? null : h('button', { class: 'btn soft small', type: 'button', text: 'Gezielt üben', onclick: function () { diagArea(app, a.id); } })])]);
+    })));
+    var v = h('section', { class: 'menu' }, [h('div', { class: 'end card exam-end' }, [
+      h('div', { class: 'end-hero' }, [app.robin(weak.length ? 'glasses' : 'celebrating', 90), h('div', {}, [h('p', { class: 'kicker', text: 'Kurzdiagnose' }), h('h1', { class: 'score', text: right + ' von ' + results.length + ' richtig' }),
+        sum.total && app.coinsOn() ? h('p', { class: 'end-coins' }, [U.coin(26), '+' + sum.total + ' Robin-Münzen']) : null])]),
+      h('h3', { text: 'Meine Entscheidung' }), table,
+      h('p', { class: 'diag-verdict', text: weak.length ? 'Noch nicht ganz bereit: Übe gezielt ' + (weak.length === 1 ? 'den Bereich ' : 'die Bereiche ') + weak.map(function (a) { return a.id; }).join(', ') + ' – nicht alles noch einmal.' : 'Bereit für den Gelingensnachweis: In allen fünf Bereichen sicher! Kannst du deine Denkwege auch erklären?' }),
+      h('ol', { class: 'exam-list' }, results.map(function (x) { return h('li', { class: x.r.ok ? 'ok' : 'no' }, [h('span', { class: 'mark', text: x.r.ok ? '✓' : '✗' }), h('span', { rich: (x.t.area ? x.t.area + ' · ' : '') + (T.plain(x.t.prompt).length > 70 ? M.skill(x.t.skill).label : x.t.prompt) })]); })),
+      h('div', { class: 'row' }, [
+        wrongTasks.length ? h('button', { class: 'btn primary', type: 'button', text: '✏️ Fehler verbessern', onclick: function () {
+          BB.practice.run(app, BB.session.create(app.progress, { mode: 'fehler', tasks: wrongTasks.map(function (x) { return x.t; }) }), { title: '✏️ Fehler verbessern' }); } }) : null,
+        h('button', { class: 'btn soft', type: 'button', text: 'Zum Start', onclick: function () { app.go('home'); } })])])]);
+    app.setView(v, { back: true });
+  }
+
   // the chapter taught now comes first
   function unitOrder(st) { var all = ['k3', 'k2', 'k1'], f = M.UNITS[st.focus] ? st.focus : null; return f ? [f].concat(all.filter(function (u) { return u !== f; })) : all; }
   function goalPhrase(st) { return ({ Klassenarbeit: 'zur ', Lernkontrolle: 'zur ' }[st.goalLabel] || 'zum ') + st.goalLabel; }
@@ -238,5 +280,5 @@
     ]), { back: true });
   }
 
-  root.BB.screens = { karten: karten, home: home, lernen: lernen, labor: labor, ueben: ueben, schnell: schnell, werkstatt: werkstatt, streifen: streifen, parent: parent, MODES: MODES };
+  root.BB.screens = { karten: karten, diagStart: diagStart, diagArea: diagArea, home: home, lernen: lernen, labor: labor, ueben: ueben, schnell: schnell, werkstatt: werkstatt, streifen: streifen, parent: parent, MODES: MODES };
 })(typeof window !== 'undefined' ? window : globalThis);

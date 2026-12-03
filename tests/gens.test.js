@@ -49,7 +49,7 @@ function wrongInput(a) {
     case 'choice': { if (Array.isArray(a.correct)) return { ids: a.correct.slice(1) }; const o = a.options.find(x => x.id !== a.correct); return { id: o.id }; }
     case 'shade': return { count: a.need + 1 };
     case 'jug': return { ml: a.target + 50 };
-    case 'dec': { const k = a.key; const m = /^(\d+)(?:,(\d*))?$/.exec(k.s); const last = m[2] && m[2].length ? m[2].slice(0, -1) + ((+m[2].slice(-1) + 1) % 10) : ''; return { s: m[2] && m[2].length ? m[1] + ',' + last : String(+m[1] + 1), per: k.per }; }
+    case 'dec': { if (a.wrongKey) return a.wrongKey; const k = a.key; const m = /^(\d+)(?:,(\d*))?$/.exec(k.s); const last = m[2] && m[2].length ? m[2].slice(0, -1) + ((+m[2].slice(-1) + 1) % 10) : ''; return { s: m[2] && m[2].length ? m[1] + ',' + last : String(+m[1] + 1), per: k.per }; }
   }
 }
 function texts(t) {

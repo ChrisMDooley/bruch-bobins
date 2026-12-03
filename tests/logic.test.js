@@ -167,7 +167,7 @@ const SOL = { firstTry: false, ok: false, tries: 2, hint: 4, solution: true, sec
   const pr = new BB.Progress('lukas', W.localStorage);
   ok(pr.mastery('u2g').key === 'sicher' && pr.moduleDone('A') && pr.doc.coins.mastery.u2g && pr.settings().font === 'dyslexic', 'old progress, modules, coins and settings kept', pr.doc);
   ok(pr.settings().focus === 'k3' && pr.settings().goalDate === '2026-12-04' && pr.settings().goalLabel === 'Gelingensnachweis', 'old data: focus and countdown move once to Kapitel 3 / Gelingensnachweis');
-  ok(pr.overview().length === 38 && pr.overview().filter(o => BB.model.unitOf(o.id) !== 'k1').every(o => o.n === 0), 'new skills appear empty next to the old ones');
+  ok(pr.overview().length === 39 && pr.overview().filter(o => BB.model.unitOf(o.id) !== 'k1').every(o => o.n === 0), 'new skills appear empty next to the old ones');
   pr.setSetting('focus', 'k2'); pr.setSetting('goalDate', '2027-01-20');
   const back = new BB.Progress('lukas', W.localStorage);
   ok(back.settings().focus === 'k2' && back.settings().goalDate === '2027-01-20', 'the switch happens only once – the parent page decides afterwards', back.settings());

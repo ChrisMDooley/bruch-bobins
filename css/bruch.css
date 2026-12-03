@@ -437,3 +437,30 @@ table.placetab .comma { border-left: 5px solid #2A2530; }
 .flashcard .fc-side { font-size: .8em; text-transform: uppercase; letter-spacing: .08em; color: #8A7E70; }
 .flashcard .fc-main { font-size: 2em; font-weight: 700; white-space: pre-wrap; text-align: center; }
 .flashcard .fc-tip { font-size: .9em; color: #6B6258; }
+
+/* ---------------- Kurzdiagnose */
+.diag-box { margin: 18px 0 8px; padding: 14px 16px; border-radius: 16px; background: #FFF7EA; border: 2px solid #F0DDBE; }
+.diag-box .group-h { margin-top: 0; }
+.diag-start { margin: 6px 0 12px; }
+.diag-start .small { font-weight: 400; opacity: .85; }
+.diag-areas { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.diag-area { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border-radius: 12px; border: 2px solid #E2D3C0; background: #fff; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.diag-area .da-letter { font-weight: 800; font-size: 1.3em; color: #3A6EA5; }
+.diag-area .da-title { font-weight: 700; }
+.diag-area .da-state { font-size: .85em; color: #8A7E70; }
+.diag-area.ok { border-color: #9CCB9A; background: #F2FAF1; } .diag-area.ok .da-state { color: #2E7D32; }
+.diag-area.more { border-color: #E8B38A; background: #FFF4EC; } .diag-area.more .da-state { color: #B4531B; font-weight: 700; }
+table.diag-table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; }
+table.diag-table th, table.diag-table td { border: 1px solid #E2D3C0; padding: 6px 8px; text-align: left; vertical-align: middle; }
+table.diag-table td.mk { text-align: center; font-weight: 800; width: 4.5em; }
+table.diag-table tr.ok td.mk { color: #2E7D32; } table.diag-table tr.more td.mk { color: #B4531B; }
+table.diag-table td .btn { margin-left: 8px; }
+.diag-verdict { font-weight: 700; }
+@media (max-width: 600px) {
+  table.diag-table, table.diag-table tbody { display: block; }
+  table.diag-table tr { display: grid; grid-template-columns: 1fr 4.2em 4.2em; border-bottom: 2px solid #E2D3C0; }
+  table.diag-table th, table.diag-table td { border: none; }
+  table.diag-table th:nth-child(4), table.diag-table td:nth-child(4) { grid-column: 1 / -1; padding-top: 0; font-size: .92em; }
+  table.diag-table th:nth-child(4) { display: none; }
+  table.diag-table td:first-child { font-weight: 700; }
+}

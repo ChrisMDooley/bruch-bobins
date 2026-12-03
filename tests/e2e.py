@@ -272,7 +272,7 @@ with sync_playwright() as p:
 
     # ---------------- Üben by topic, Bild, Sach
     pg.goto(URL + '?child=lukas#/ueben'); pg.wait_for_timeout(200)
-    check('Üben: every skill listed with its state', pg.locator('.list-item.skill').count() == 38)
+    check('Üben: every skill listed with its state', pg.locator('.list-item.skill').count() == 39)
     pg.click('[data-skill=g2u]'); pg.wait_for_timeout(200)
     check('skill round: g2u tasks', cur(pg)['skill'] == 'g2u')
     for mode, tag in [('bild', 'visual'), ('sach', 'world')]:
@@ -291,7 +291,7 @@ with sync_playwright() as p:
     else:
         txt = pg.inner_text('main')
         check('parent: overview numbers', 'Übungszeit' in txt and 'gleich richtig' in txt and 'selbst verbessert' in txt and 'Tage in Folge' in txt, txt[:300])
-        check('parent: mastery per topic', pg.locator('.mrow').count() == 38 and ('braucht Übung' in txt or 'weitgehend' in txt or 'noch wenig' in txt))
+        check('parent: mastery per topic', pg.locator('.mrow').count() == 39 and ('braucht Übung' in txt or 'weitgehend' in txt or 'noch wenig' in txt))
         check('parent: Kapitel-2 topics and focus setting', 'Brüche vergleichen' in txt and 'Erweitern & Kürzen' in txt and 'Schwerpunkt' in txt and pg.locator('select[aria-label=Schwerpunkt]').count() == 1, txt[:500])
         check('parent: countdown setting (date + label)', pg.locator('input[type=date]').input_value() == '2026-12-04')
         pg.screenshot(path=OUT + '/b15-parent.png', full_page=True)

@@ -142,5 +142,52 @@ ok(ord.answer.cards.every(c => c.label) && ord.answer.cards[2].label === '50 %',
   ok(n >= 30, 'lesson tasks found', n);
 }
 
+// ---- Kurzdiagnose (sheet of 3.12.): the sheet's own numbers
+{
+  const g1 = G.make('pct_genau', 2, { v: 'wahl', P: 4005, o: 0 });
+  ok(g1.answer.steps[0].answer.options.map(o => o.label).join(' ') === '0,4005 0,405 4,005 40,05' && g1.answer.steps[0].check({ id: 'ok' }).ok, '1) 40,05 % → options 0,4005 / 0,405 / 4,005 / 40,05 like the sheet', g1.answer.steps[0].answer.options);
+  ok(g1.answer.steps[0].check({ id: 'null' }).err === 'nullen' && g1.answer.steps[1].check({ id: 'ok' }).ok, '0,405: the zero at the Tausendstel place overlooked');
+  ok(G.make('pct_genau', 2, { v: 'p2d', P: 4005 }).check({ s: '0,405' }).err === 'nullen', '40,05 % → 0,405 = zero lost');
+  const z = G.make('zahl_ganz', 2, { int: 2, d: [4, 1, 6], ask: 2, rk: 2 }), zs = z.answer.steps;
+  ok(zs[0].check({ x: 1 }).ok && zs[0].check({ x: 6 }).err === 'stelle', '2) 2,416: Hundertstelstelle 1 (6 is Tausendstel)');
+  ok(zs[1].check({ s: '2,42' }).ok && zs[1].check({ s: '2,41' }).err === 'runden', '2,416 ≈ 2,42 (not cut off)');
+  ok(zs[2].check({ w: 2, n: 52, d: 125 }).ok && zs[2].check({ w: 2, n: 416, d: 1000 }).err === 'nichtvoll' && zs[2].check({ w: null, n: 302, d: 125 }).err === 'mixed', '2,416 = 2 52/125');
+  const b3 = G.make('bruch2dez', 3, { n: 9, d: 20, mode: 'pct' });
+  ok(b3.answer.steps[0].check({ s: '0,45' }).ok && b3.answer.steps[1].check({ s: '45' }).ok, '3) 9/20 = 0,45 = 45 %');
+  const b4 = G.make('pct_zurueck', 2, { k: 625 });
+  ok(b4.answer.steps[0].check({ s: '0,625' }).ok && b4.answer.steps[1].check({ n: 5, d: 8 }).ok && b4.answer.steps[1].check({ n: 625, d: 1000 }).err === 'nichtvoll', '4) 62,5 % = 0,625 = 5/8');
+  const m5 = G.make('fehler_finden', 2, { x: 800, dir: 'd2p', kind: 'eins', who: 0, o: 0 });
+  ok(/0,08 sind 0,8 %/.test(m5.prompt) && m5.answer.steps[0].check({ id: 'f' }).ok && m5.answer.steps[1].check({ s: '8' }).ok && m5.answer.steps[1].check({ s: '0,8' }).ok === false, '5) Mia: „0,08 sind 0,8 %“ → falsch, 8 %');
+  const c6 = G.make('nah_vergleich', 2, { f: [31, 50], B: 6200, Y: 6190, hA: 'dec', hB: 'pct', sw: 0 });
+  ok(/0,62/.test(c6.prompt) && /61,9 %/.test(c6.prompt) && c6.check({ id: 'gt' }).ok && c6.check({ id: 'lt' }).err === 'vergleich', '6a) 0,62 > 61,9 %');
+  const c7 = G.make('nah_ordnen', 2, { cards: [[61, 100, 'pct'], [6050, 10000, 'dec'], [3, 5, 'frac']], dir: 'asc' });
+  ok(c7.answer.cards.map(c => c.label).join(' ') === '61 % 0,605 {3/5}' && c7.check({ order: [2, 1, 0] }).ok && c7.check({ order: [1, 0, 2] }).ok === false, '7) 3/5 < 0,605 < 61 %', c7.answer.cards);
+  const d8 = G.make('rund_welche', 2, { k: 1, T: 47, mid: 3, trap: 0 });
+  ok(d8.answer.options.map(o => o.label).join(' ') === '4,64 4,65 4,70 4,74 4,75' || d8.answer.options.map(o => o.label).join(' ') === '4,64 4,65 4,73 4,74 4,75', '8) options around 4,7', d8.answer.options);
+  const d8b = G.make('rund_welche', 2, { k: 1, T: 47, mid: -1, trap: 0 }), lab = id => d8b.answer.options.find(o => o.id === id).label;
+  ok(d8b.answer.correct.map(lab).join(' ') === '4,65 4,69 4,74' && d8b.check({ ids: d8b.answer.correct.slice() }).ok, '8) 4,65; 4,69; 4,74 round to 4,7', d8b.answer.correct.map(lab));
+  const wrong8 = d8b.check({ ids: d8b.answer.correct.concat(['v4']) });
+  ok(wrong8.err === 'runden' && /4,75/.test(wrong8.msg), '4,75 ticked → explained (→ 4,8)', wrong8.msg);
+  const d9 = G.make('runden', 3, { int: 12, d: [4, 9, 6, 7], k: 3 });
+  ok(d9.check({ s: '12,497' }).ok && d9.check({ s: '12,496' }).err === 'runden', '9) 12,4967 ≈ 12,497');
+  const ch = G.make('runden', 2, { int: 4, d: [6, 4, 4, 9], k: 2 });
+  ok(ch.check({ s: '4,64' }).ok && /direkt rechts/.test(ch.check({ s: '4,65' }).msg), 'chain rounding 4,6449 → 4,65 is explained');
+  const cy = G.make('runden', 2, { int: 3, d: [9, 9, 6, 1], k: 2 });
+  ok(cy.check({ s: '4,00' }).ok && cy.check({ s: '4' }).ok && /4,00/.test(cy.check({ s: '4' }).note || ''), '3,9961 ≈ 4,00 (4 accepted with a note)');
+  const e10 = G.make('zwischen3', 2, { A: 3700, s: 100 }), es = e10.answer.steps;
+  ok(es[0].check({ s: '0,371' }).ok && es[1].check({ s: '0,375' }).ok && es[2].check({ s: '0,3799' }).ok, '10) 0,371; 0,375; 0,3799 lie between 0,37 and 0,38');
+  ok(es[2].check({ s: '0,375' }).err === 'arith' && es[2].check({ s: '0,38' }).err === 'stelle' && es[2].check({ s: '0,4' }).err === 'stelle', 'same number twice / border / outside');
+  const mp = G.make('mitte_pruefen', 2, { n: 3, d: 8, a: 370, b: 380, o: 0 });
+  ok(mp.check({ id: 'ok' }).ok && /Stimmt:/.test(mp.answer.options.find(o => o.id === 'ok').label), '„Genau in der Mitte zwischen 0,37 und 0,38 liegt 3/8“ – stimmt');
+  ok(/Stimmt nicht/.test(G.make('mitte_pruefen', 2, { n: 3, d: 8, a: 370, b: 390, o: 0 }).answer.options.find(o => o.id === 'ok').label), 'between 0,37 and 0,39 the middle is 0,38 → stimmt nicht');
+  // the whole sheet as a session, and one area
+  const pr = new BB.Progress('lukas', W.localStorage);
+  const s = BB.session.create(pr, { mode: 'pruefung', blueprint: BB.diag.SHEET }); let t, areas = '';
+  while ((t = s.next())) { areas += t.area; ok(t.level >= 2, 'diagnosis at level ≥ 2', [t.gen, t.level]); s.done(t, RIGHT); }
+  ok(areas === 'AABBBCCCDDEE', 'Kurzdiagnose: 12 tasks in the sheet order A A B B B C C C D D E E', areas);
+  BB.diag.AREAS.forEach(a => { const q = BB.session.create(pr, { mode: 'ueben', gens: a.practice }); let n = 0, x; while ((x = q.next())) { n++; ok(a.practice.some(g => g[0] === x.gen) || x.followUp, 'area ' + a.id + ' practises its own task types', x.gen); q.done(x, RIGHT); } ok(n >= 8, 'area ' + a.id + ': 8 tasks', n); });
+  ok(BB.session.BY_SKILL.runden && BB.model.skill('runden').unit === 'k3', 'new skill "runden" in Kapitel 3');
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

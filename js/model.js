@@ -42,6 +42,7 @@
     { id: 'bruch_dez',  label: 'Bruch → Dezimalzahl (Nenner 10, 100, 1000)',      group: 'Umwandeln', unit: 'k3' },
     { id: 'dez_div',    label: 'Bruch → Dezimalzahl durch Division (runden)',     group: 'Umwandeln', unit: 'k3' },
     { id: 'periode',    label: 'Periodische Dezimalzahlen',                       group: 'Umwandeln', unit: 'k3' },
+    { id: 'runden',     label: 'Runden (auf Zehntel, Hundertstel, Tausendstel)',  group: 'Umwandeln', unit: 'k3' },
     { id: 'prozent',    label: 'Prozente ↔ Brüche ↔ Dezimalzahlen',               group: 'Umwandeln', unit: 'k3' },
     { id: 'merk',       label: 'Merkzahlen (½ = 0,5 = 50 % …)',                   group: 'Umwandeln', unit: 'k3' },
     { id: 'dvergleich', label: 'Dezimalzahlen & Prozente vergleichen und ordnen', group: 'Vergleichen & begründen', unit: 'k3' },
@@ -54,7 +55,7 @@
   // comparing / reasoning (the priority). Used only while a skill has little data of its own (progress.weight),
   // so one bettermarks session never labels anything a weakness for good.
   // Kapitel 3: the rounding/Periode tasks and the mixed comparisons are the new and tricky part of the Gelingensnachweis.
-  var PRIORITY = { dez_div: 1.3, periode: 1.25, dvergleich: 1.25, prozent: 1.2, tabelle: 1.35, zielnenner: 1.35, kuerzen: 1.15, gleichnamig: 1.2, vergleichen: 1.45, ordnen: 1.2, vgl_warum: 1.35 };
+  var PRIORITY = { dez_div: 1.3, runden: 1.3, periode: 1.25, dvergleich: 1.25, prozent: 1.2, tabelle: 1.35, zielnenner: 1.35, kuerzen: 1.15, gleichnamig: 1.2, vergleichen: 1.45, ordnen: 1.2, vgl_warum: 1.35 };
 
   // Error types (brief §12). "say" is the parent-page sentence; {ctx} is filled in.
   var ERRORS = {
@@ -119,7 +120,7 @@
     // Kapitel 3 (Gelingensnachweis 4.12.2026)
     { id: 'O', title: 'Dezimalzahlen & Stellenwerte',     icon: '🔢', skills: ['stellen', 'nachbar', 'dstrahl'], unit: 'k3' },
     { id: 'P', title: 'Bruch ↔ Dezimalzahl',              icon: '🔁', skills: ['bruch_dez', 'dez_bruch'], unit: 'k3' },
-    { id: 'Q', title: 'Durch Division, Periode & Runden', icon: '➗', skills: ['dez_div', 'periode'], unit: 'k3' },
+    { id: 'Q', title: 'Durch Division, Periode & Runden', icon: '➗', skills: ['dez_div', 'periode', 'runden'], unit: 'k3' },
     { id: 'R', title: 'Prozente',                         icon: '💯', skills: ['prozent'], unit: 'k3' },
     { id: 'S', title: 'Merkzahlen',                       icon: '🃏', skills: ['merk'], unit: 'k3' },
     { id: 'T', title: 'Vergleichen & ordnen',             icon: '🆚', skills: ['dvergleich', 'dz_warum'], unit: 'k3' }

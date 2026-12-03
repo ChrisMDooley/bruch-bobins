@@ -45,23 +45,24 @@
     ordnen:       [['ordnen', 1]],
     vgl_warum:    [['vgl_fehler', 1], ['warum2', 1]],
     // Kapitel 3
-    stellen:    [['stellenwert', 1]],
-    nachbar:    [['nachbar', 1]],
+    stellen:    [['stellenwert', 2], ['zahl_ganz', 1]],
+    nachbar:    [['nachbar', 2], ['zwischen3', 1]],
+    runden:     [['runden', 2], ['rund_welche', 1]],
     dstrahl:    [['dstrahl', 1]],
     dez_bruch:  [['dez2bruch', 1]],
     bruch_dez:  [['bruch2dez', 1]],
     dez_div:    [['dez_div', 1]],
     periode:    [['periode', 1]],
-    prozent:    [['prozent', 2], ['prozent_gitter', 1], ['dz_sach', 1]],
+    prozent:    [['prozent', 2], ['prozent_gitter', 1], ['dz_sach', 1], ['pct_genau', 1], ['pct_zurueck', 1]],
     merk:       [['merk', 1]],
-    dvergleich: [['dez_vergleich', 2], ['dez_ordnen', 1], ['dz_sach', 1, 'wer']],
-    dz_warum:   [['warum3', 1]]
+    dvergleich: [['dez_vergleich', 2], ['dez_ordnen', 1], ['dz_sach', 1, 'wer'], ['nah_vergleich', 1], ['nah_ordnen', 1]],
+    dz_warum:   [['warum3', 1], ['fehler_finden', 1], ['mitte_pruefen', 1]]
   };
   function tagsOf(id) { return G.byId[id].tags; }
   function hasTag(id, tag) { return tagsOf(id).indexOf(tag) >= 0; }
   var HEAVY = { werkstatt: 1, einkauf: 1, einheit_teilen: 1, jug_mark: 1, jug_read: 1, gemischt_bild: 1, div_kontext: 1,
                 tabelle_erw: 1, tabelle_kuerz: 1, gleichnamig: 1, vergleich_schritte: 1, ggt: 1, ordnen: 1, vgl_fehler: 1,
-                bruch2dez: 1, dez_div: 1, dez_ordnen: 1 };   // not for Schnelltraining
+                bruch2dez: 1, dez_div: 1, dez_ordnen: 1, zahl_ganz: 1, nah_ordnen: 1 };   // not for Schnelltraining
 
   // Prüfungstraining blueprints: Kapitel 1 (as before), Kapitel 2 (the current Klassenarbeit topic), or both.
   var EXAM = {
@@ -69,7 +70,7 @@
     k2: ['erw_luecke', 'kuerz_luecke', 'vollstaendig', 'faktor_bestimmen', 'tabelle_erw', 'gleichwertig_bild', 'gleichwertig_wahl', 'gleichnamig', 'vergleich_wahl', 'vergleich_schritte', 'ordnen', 'vgl_fehler']
   };
   // Kapitel 3 – like the Gelingensnachweis: every "Ich kann …" of the overview sheet once, conversions twice
-  EXAM.k3 = ['stellenwert', 'nachbar', 'dstrahl', 'dez2bruch', 'bruch2dez', 'dez_div', 'periode', 'prozent', 'merk', 'dez_vergleich', 'dez_ordnen', 'warum3'];
+  EXAM.k3 = ['stellenwert', 'nachbar', 'dstrahl', 'dez2bruch', 'bruch2dez', 'dez_div', 'periode', 'prozent', 'merk', 'dez_vergleich', 'dez_ordnen', 'runden'];
   EXAM.alle = ['erkennen', 'u2g', 'div_bruch', 'verteilen', 'einheit_teilen', 'jug_read', 'erw_luecke', 'vollstaendig', 'tabelle_kuerz', 'vergleich_wahl', 'vergleich_schritte', 'ordnen'];
   // Focus on the chapter that is taught at school now: its skills are chosen ×2 as often (the rest is still reviewed).
   var FOCUS_BOOST = 2;
@@ -140,6 +141,14 @@
         var strong = seen.sort(function (a, b) { return pr.doc.skills[b].m - pr.doc.skills[a].m; })[0];
         return strong && rand() < 0.5 ? task(strong, null, 1) : pick(function (g) { return hasTag(g, 'challenge') || g === 'einheit_teilen' || g === 'werkstatt'; }, 1);
       });
+    } else if (opts.blueprint) {   // Kurzdiagnose: the sheet's tasks in order, each tagged with its area (A–E)
+      opts.blueprint.forEach(function (b) {
+        queue.push(function () { var sk = G.byId[b[0]].skill; lastGen = b[0]; var t = G.make(b[0], Math.max((b[3] && b[3].lv) || 2, pr.level(sk)), null, rand, b[2] || null); t.area = b[1]; return t; });
+      });
+      limit = queue.length;
+    } else if (opts.gens) {        // practice one area of the Kurzdiagnose: a mix of given generators
+      for (var q = 0; q < 8; q++) queue.push(function () { var g = R.pick(opts.gens), sk = G.byId[g[0]].skill; lastGen = g[0]; return G.make(g[0], Math.max(2, pr.level(sk)), null, rand, g[1] || null); });
+      limit = 8;
     } else if (mode === 'pruefung') {
       (EXAM[focus] || EXAM.k2).forEach(function (g) {
         queue.push(function () { var sk = G.byId[g].skill; lastGen = g; return G.make(g, Math.max(2, pr.level(sk)), null, rand, g === 'umrechnen' ? R.pick(['kg', 'l', 'km', '€']) : null); });
