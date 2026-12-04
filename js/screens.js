@@ -10,7 +10,7 @@
     { id: 'schnell',  icon: '⚡', title: 'Schnelltraining',   sub: '8 kurze Aufgaben' },
     { id: 'sach',     icon: '🌍', title: 'Sachaufgaben',      sub: 'Pizza, Geld, Liter, Kilometer …' },
     { id: 'bild',     icon: '🖼️', title: 'Bildtraining',      sub: 'Brüche sehen und markieren' },
-    { id: 'pruefung', icon: '📝', title: 'Prüfungstraining',  sub: '12 Aufgaben wie in der Klassenarbeit, Hilfe erst danach' },
+    { id: 'pruefung', icon: '📝', title: 'Prüfungstraining',  sub: '12 Aufgaben wie in der Klassenarbeit – ohne Hilfe, aber nach jeder Aufgabe siehst du, ob sie stimmt' },
     { id: 'fehler',   icon: '🎯', title: 'Fehlertraining',    sub: 'Deine Fehler – jetzt richtig' }
   ];
 
@@ -61,7 +61,7 @@
     return h('div', { class: 'diag-box', 'data-menu': 'diagnose' }, [
       h('h2', { class: 'group-h', text: '📝 Kurzdiagnose: Bin ich bereit?' }),
       h('p', { class: 'note', text: 'Wie das Blatt aus der Schule: erst ohne Hilfe testen, dann nur dort üben, wo es noch hakt.' }),
-      h('button', { class: 'btn primary diag-start', type: 'button', 'data-diag': 'all', onclick: function () { diagStart(app); } }, [h('span', { text: '▶ Ganze Kurzdiagnose' }), h('span', { class: 'small', text: ' · 12 Aufgaben ohne Hilfe' })]),
+      h('button', { class: 'btn primary diag-start', type: 'button', 'data-diag': 'all', onclick: function () { diagStart(app); } }, [h('span', { text: '▶ Ganze Kurzdiagnose' }), h('span', { class: 'small', text: ' · 12 Aufgaben ohne Hilfe, mit ✓/✗ nach jeder Aufgabe' })]),
       h('div', { class: 'diag-areas' }, A.map(function (a) {
         var r = last && last.res ? last.res[a.id] : null;
         return h('button', { class: 'diag-area' + (r === true ? ' ok' : r === false ? ' more' : ''), type: 'button', 'data-diag': a.id, onclick: function () { diagArea(app, a.id); } }, [

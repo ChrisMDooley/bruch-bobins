@@ -464,3 +464,4 @@ table.diag-table td .btn { margin-left: 8px; }
   table.diag-table th:nth-child(4) { display: none; }
   table.diag-table td:first-child { font-weight: 700; }
 }
+.step-no { margin: 8px 0 0; color: var(--bad, #B4412F); font-weight: 700; }

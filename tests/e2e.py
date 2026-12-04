@@ -241,7 +241,12 @@ with sync_playwright() as p:
         if cnt <= 2: fill_wrong(pg)
         else: fill_right(pg)
         pg.click('.task .check'); pg.wait_for_timeout(120)
-        check('exam: no feedback during the test', pg.locator('.fb-box').count() == 0)
+        check('exam: still no help buttons', pg.locator('.task .help').count() == 0)
+        if pg.locator('.exam-verdict').count():
+            vt = pg.inner_text('.exam-verdict')
+            check('exam: right/wrong right after each task', ('falsch' in vt and 'So ist es richtig' in vt) if cnt <= 2 else 'Richtig' in vt, vt[:120])
+            if cnt == 1: pg.screenshot(path=OUT + '/b14a-exam-verdict.png', full_page=True)
+            pg.click('.task .next'); pg.wait_for_timeout(120)
     ee = pg.inner_text('.exam-end')
     check('exam: 12 tasks, result list, 10 right', cnt == 12 and '10 von 12' in ee, ee[:200])
     exam_gens = pg.evaluate("BB.app.progress.doc.log.slice(-12).map(l => l.skill)")
